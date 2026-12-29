@@ -28,12 +28,15 @@ This is not a production release. AI solving, OCR, synchronization, SQLite migra
 
 ## Run locally
 
-Install the Flutter stable SDK, then:
+Install the Flutter stable SDK, then generate the native runner projects once:
 
 ```bash
+flutter create --platforms=android,ios,windows,linux,macos,web .
 flutter pub get
 flutter run
 ```
+
+The generated platform folders contain the standard Flutter launchers; keep project-specific native changes small and documented.
 
 Build for a supported target after enabling that platform in your Flutter installation:
 
