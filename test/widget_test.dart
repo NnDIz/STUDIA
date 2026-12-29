@@ -9,8 +9,6 @@ void main() {
   });
 
   testWidgets('renders the redesigned STUDIA workspace and subjects', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1200, 900));
-    await tester.view.setDevicePixelRatio(1);
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
@@ -21,8 +19,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Математика'), findsOneWidget);
 
-    await tester.view.resetPhysicalSize();
-    await tester.view.resetDevicePixelRatio();
   });
 
   testWidgets('solver clearly reports that AI integration is not connected', (tester) async {
