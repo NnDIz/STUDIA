@@ -48,6 +48,7 @@ void main() {
 
     await tester.tap(find.text('Библиотека').first);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Закон Ома'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Закон Ома'), findsOneWidget);
   });
 }
