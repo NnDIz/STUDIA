@@ -8,7 +8,7 @@ void main() {
 
   testWidgets('shows the universal solver as the primary screen', (tester) async {
     await tester.view.setPhysicalSize(const Size(1200, 900));
-    await tester.view.devicePixelRatio = 1;
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
@@ -20,7 +20,7 @@ void main() {
 
   testWidgets('saves a request to local history and can repeat it', (tester) async {
     await tester.view.setPhysicalSize(const Size(1200, 900));
-    await tester.view.devicePixelRatio = 1;
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
@@ -40,7 +40,7 @@ void main() {
 
   testWidgets('opens subjects and searchable reference library', (tester) async {
     await tester.view.setPhysicalSize(const Size(1200, 900));
-    await tester.view.devicePixelRatio = 1;
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
