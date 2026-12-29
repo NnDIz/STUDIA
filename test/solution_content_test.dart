@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
         body: SolutionContent(
-          content: 'Формула закона Ома: $I = \\frac{U}{R}$.\n\n$$P = U \\cdot I$$',
+          content: r'Формула закона Ома: $I = \\frac{U}{R}$.' + '\n\n' + r'$P = U \\cdot I$',
         ),
       ),
     ));
