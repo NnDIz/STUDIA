@@ -89,3 +89,13 @@ Each discipline contains a curated list of task types. Selecting a task prepares
 ## AI Gateway setup
 
 See [backend/worker/README.md](backend/worker/README.md) for deployment, server-side secrets, allowed origins and rate-limit hardening. The Flutter client is built with `--dart-define=STUDIA_API_BASE_URL=https://YOUR-WORKER.workers.dev`. For GitHub Pages, add the repository variable `STUDIA_API_BASE_URL` under Settings → Secrets and variables → Actions → Variables; the deploy workflow passes it into the Web build. Until a Worker URL and provider secret are configured, the app keeps local request history and shows a clear setup message instead of pretending to solve tasks.
+
+
+## Импорт заданий
+
+В Solver можно открыть модуль импорта и загрузить:
+- Фотографию JPG, PNG или WebP — изображение отправляется в AI Gateway для извлечения текста.
+- PDF до 30 страниц с текстовым слоем — текст извлекается локально на устройстве.
+- TXT, Markdown, CSV, JSON и LOG — читаются локально без отправки файла на сервер.
+
+Перед переносом в Solver пользователь видит результат распознавания, может исправить его и только затем передать в решатель. Ограничения: файл до 12 МБ, изображение до 4 МБ, извлечённый текст до 28 000 символов. PDF-сканы без текстового слоя пока не распознаются автоматически; их страницы можно экспортировать в изображения и импортировать отдельно.
