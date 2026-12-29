@@ -30,4 +30,4 @@ For local development, create .dev.vars in this directory (ignored by Git) and a
 
 ## Production hardening
 
-Before sharing the endpoint publicly, configure a Cloudflare rate-limiting rule for /v1/solve (start with a conservative per-IP limit), monitor provider usage, and set a provider spending limit. CORS is not authentication and does not prevent non-browser clients from calling the endpoint. Add authenticated user sessions and abuse controls before a public launch.
+The Worker includes a per-IP limit of 10 solve requests per 60 seconds through a Cloudflare Rate Limiting binding. Monitor provider usage and set a provider spending limit. CORS is not authentication and does not prevent non-browser clients from calling the endpoint. Add authenticated user sessions and additional abuse controls before a public launch. CORS is not authentication and does not prevent non-browser clients from calling the endpoint. Add authenticated user sessions and abuse controls before a public launch.
