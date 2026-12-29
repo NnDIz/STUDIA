@@ -155,55 +155,57 @@ class _HomeScreenState extends State<HomeScreen> {
     const SizedBox(height:24),_label('ЧАСТО ИСПОЛЬЗУЕМЫЕ НАПРАВЛЕНИЯ'),const SizedBox(height:10),
     Wrap(spacing:8,runSpacing:8,children:['Математика','Программирование','Физика','Электротехника','Английский','Компьютерные сети'].map((s)=>ActionChip(label:Text(s),onPressed:()=>setState(()=>_subject=s))).toList()),
   ]);
-  Widget _subjectsPage()=>ListView(padding:const EdgeInsets.fromLTRB(20,8,20,28),children:[
-    const Text('Полный каталог учебных дисциплин и типов задач. Выбери конкретную задачу, чтобы подготовить запрос решателю.',style:TextStyle(color:Colors.white54,fontSize:12,height:1.45)),
-    const SizedBox(height:14),
-    TextField(controller:_search,onChanged:(v)=>setState(()=>_filter=v.toLowerCase()),decoration:const InputDecoration(prefixIcon:Icon(Icons.search_rounded),hintText:'Найти предмет или тип задачи…')),
-    const SizedBox(height:12),
+  Color _categoryColor(String name) {
+    if(name.contains('Точные')) return const Color(0xFF8F7CFF);
+    if(name.contains('IT')) return const Color(0xFF55C9E8);
+    if(name.contains('Языки')) return const Color(0xFFFF83B1);
+    if(name.contains('Гуманитар')) return const Color(0xFFFFB86B);
+    return const Color(0xFF65D6A4);
+  }
+  IconData _categoryIcon(String name) {
+    if(name.contains('Точные')) return Icons.functions_rounded;
+    if(name.contains('IT')) return Icons.terminal_rounded;
+    if(name.contains('Языки')) return Icons.translate_rounded;
+    if(name.contains('Гуманитар')) return Icons.public_rounded;
+    return Icons.assignment_turned_in_rounded;
+  }
+  Widget _subjectsPage()=>ListView(padding:const EdgeInsets.fromLTRB(20,4,20,30),children:[
+    Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(borderRadius:BorderRadius.circular(22),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF29204F),Color(0xFF182A40),Color(0xFF151D30)]),border:Border.all(color:const Color(0xFF49416F))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Row(children:[Container(width:42,height:42,decoration:BoxDecoration(color:StudiaApp.violet.withOpacity(.18),borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.widgets_rounded,color:StudiaApp.cyan,size:22)),const SizedBox(width:12),const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('КАТАЛОГ ЗНАНИЙ',style:TextStyle(color:StudiaApp.cyan,fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.8)),SizedBox(height:3),Text('Найди свою задачу',style:TextStyle(fontSize:19,fontWeight:FontWeight.w900,letterSpacing:-.3))]))]),
+      const SizedBox(height:12),const Text('Выбери предмет и конкретный тип задания. STUDIA подготовит запрос с нужным контекстом.',style:TextStyle(color:Colors.white70,fontSize:12,height:1.5)),const SizedBox(height:16),
+      Row(children:[_catalogStat('\${SubjectCatalog.groups.fold<int>(0,(n,g)=>n+(g['subjects'] as List).length)}','предметов'),const SizedBox(width:18),_catalogStat('\${SubjectCatalog.groups.fold<int>(0,(n,g)=>n+(g['subjects'] as List).fold<int>(0,(m,s)=>m+((s as Map)['tasks'] as List).length))}','типов задач')]),
+    ])),
+    const SizedBox(height:16),
+    TextField(controller:_search,onChanged:(v)=>setState(()=>_filter=v.toLowerCase().trim()),decoration:InputDecoration(prefixIcon:const Icon(Icons.search_rounded),hintText:'Предмет, тема или задача…',suffixIcon:_filter.isEmpty?null:IconButton(icon:const Icon(Icons.close_rounded),onPressed:(){_search.clear();setState(()=>_filter='');}))),
+    const SizedBox(height:15),
     ...SubjectCatalog.groups.map((group){
       final category=group['category'] as String;
       final subjects=group['subjects'] as List<Map<String,Object>>;
-      final visible=subjects.where((subject){
-        final haystack='${subject['name']} ${subject['topics']} ${(subject['tasks'] as List<String>).join(' ')}'.toLowerCase();
-        return haystack.contains(_filter);
-      }).toList();
+      final visible=subjects.where((subject){final haystack='\${subject['name']} \${subject['topics']} \${(subject['tasks'] as List<String>).join(' ')}'.toLowerCase();return haystack.contains(_filter);}).toList();
       if(visible.isEmpty)return const SizedBox.shrink();
-      return Card(margin:const EdgeInsets.only(bottom:10),child:ExpansionTile(
-        initiallyExpanded:_filter.isNotEmpty,
-        title:Text(category,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:15)),
-        subtitle:Text('${visible.length} дисциплин',style:const TextStyle(color:Colors.white54,fontSize:11)),
+      final color=_categoryColor(category);
+      final count=visible.fold<int>(0,(n,item)=>n+(item['tasks'] as List<String>).length);
+      return Container(margin:const EdgeInsets.only(bottom:11),decoration:BoxDecoration(color:const Color(0xFF14192A),borderRadius:BorderRadius.circular(19),border:Border.all(color:color.withOpacity(.22))),child:Theme(data:Theme.of(context).copyWith(dividerColor:Colors.transparent),child:ExpansionTile(
+        initiallyExpanded:_filter.isNotEmpty,tilePadding:const EdgeInsets.symmetric(horizontal:15,vertical:5),childrenPadding:const EdgeInsets.fromLTRB(10,0,10,12),
+        leading:Container(width:42,height:42,decoration:BoxDecoration(color:color.withOpacity(.14),borderRadius:BorderRadius.circular(13)),child:Icon(_categoryIcon(category),color:color,size:21)),
+        title:Text(category,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13)),
+        subtitle:Padding(padding:const EdgeInsets.only(top:4),child:Text('\${visible.length} предметов  ·  $count задач',style:const TextStyle(color:Colors.white54,fontSize:10))),
         children:visible.map((subject){
-          final name=subject['name'] as String;
-          final topics=subject['topics'] as String;
-          final tasks=subject['tasks'] as List<String>;
-          return ExpansionTile(
-            key:PageStorageKey<String>('subject-$name'),
-            title:Text(name,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:13)),
-            subtitle:Text('${tasks.length} типов задач · $topics',style:const TextStyle(color:Colors.white54,fontSize:10)),
-            childrenPadding:const EdgeInsets.fromLTRB(14,0,14,14),
-            children:[
-              Align(alignment:Alignment.centerLeft,child:Text('ВЫБЕРИ ТИП ЗАДАЧИ',style:TextStyle(color:StudiaApp.cyan,fontSize:9,letterSpacing:1.2,fontWeight:FontWeight.w800))),
-              const SizedBox(height:9),
-              Wrap(spacing:7,runSpacing:7,children:tasks.map((task)=>ActionChip(
-                label:Text(task,style:const TextStyle(fontSize:11)),
-                avatar:const Icon(Icons.auto_awesome_outlined,size:14),
-                onPressed:(){
-                  setState((){
-                    _subject=name;
-                    _mode=task;
-                    _question.text='Помоги выполнить задачу: $task. Объясни решение пошагово, покажи ход рассуждений и проверь результат.';
-                    _tab=0;
-                  });
-                },
-              )).toList()),
-            ],
-          );
+          final name=subject['name'] as String;final topics=subject['topics'] as String;final tasks=subject['tasks'] as List<String>;
+          return Container(margin:const EdgeInsets.only(top:6),decoration:BoxDecoration(color:const Color(0xFF1A2033),borderRadius:BorderRadius.circular(14)),child:Theme(data:Theme.of(context).copyWith(dividerColor:Colors.transparent),child:ExpansionTile(
+            key:PageStorageKey<String>('subject-$name'),tilePadding:const EdgeInsets.symmetric(horizontal:13,vertical:2),childrenPadding:const EdgeInsets.fromLTRB(13,0,13,14),
+            leading:Container(width:32,height:32,decoration:BoxDecoration(color:color.withOpacity(.12),borderRadius:BorderRadius.circular(10)),child:Icon(Icons.menu_book_rounded,color:color,size:17)),
+            title:Text(name,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:12)),
+            subtitle:Text('\${tasks.length} направлений · $topics',maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white54,fontSize:9,height:1.35)),
+            children:[Align(alignment:Alignment.centerLeft,child:Text('ВЫБЕРИ ТИП ЗАДАЧИ',style:TextStyle(color:color,fontSize:9,letterSpacing:1.3,fontWeight:FontWeight.w900))),const SizedBox(height:10),Wrap(spacing:7,runSpacing:7,children:tasks.map((task)=>ActionChip(backgroundColor:color.withOpacity(.09),side:BorderSide(color:color.withOpacity(.25)),avatar:Icon(Icons.arrow_outward_rounded,color:color,size:13),label:Text(task,style:const TextStyle(fontSize:10,color:Colors.white)),onPressed:(){setState(()=>{_subject=name;_mode=task;_question.text='Помоги выполнить задачу: $task. Объясни решение пошагово, покажи ход рассуждений и проверь результат.';_tab=0;});})).toList())],
+          )));
         }).toList(),
-      ));
+      )));
     }),
-    const SizedBox(height:8),
-    const Text('Каталог охватывает основные школьные, колледжные и вузовские дисциплины. Новые предметы и типы задач можно добавлять в общий каталог без изменения логики решателя.',style:TextStyle(color:Colors.white38,fontSize:10,height:1.45)),
+    if(SubjectCatalog.groups.every((g)=>(g['subjects'] as List<Map<String,Object>>).every((subject){final haystack='\${subject['name']} \${subject['topics']} \${(subject['tasks'] as List<String>).join(' ')}'.toLowerCase();return !haystack.contains(_filter);})))Container(padding:const EdgeInsets.all(28),decoration:BoxDecoration(color:const Color(0xFF14192A),borderRadius:BorderRadius.circular(18)),child:const Column(children:[Icon(Icons.search_off_rounded,size:30,color:Colors.white38),SizedBox(height:9),Text('Ничего не найдено',style:TextStyle(fontWeight:FontWeight.w700)),SizedBox(height:4),Text('Попробуй изменить поисковый запрос.',style:TextStyle(color:Colors.white54,fontSize:11))])),
+    const SizedBox(height:4),const Text('Каталог можно расширять: новые дисциплины и типы задач подключаются через общую систему.',style:TextStyle(color:Colors.white38,fontSize:10,height:1.45)),
   ]);
+  Widget _catalogStat(String value,String label)=>Row(children:[Text(value,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w900,color:Colors.white)),const SizedBox(width:6),Text(label,style:const TextStyle(fontSize:10,color:Colors.white60))]);
   Widget _libraryPage()=>ListView(padding:const EdgeInsets.fromLTRB(20,8,20,28),children:[
     const Text('Короткие справочные материалы. Это стартовая подборка — её можно расширять.',style:TextStyle(color:Colors.white54,fontSize:12)),
     const SizedBox(height:14),TextField(controller:_search,onChanged:(v)=>setState(()=>_filter=v.toLowerCase()),decoration:const InputDecoration(prefixIcon:Icon(Icons.search_rounded),hintText:'Поиск формул и определений…')),
