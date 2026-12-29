@@ -136,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       const Text('STUDIA WORKSPACE',style:TextStyle(color:StudiaApp.cyan,fontSize:10,letterSpacing:2,fontWeight:FontWeight.w800)),
       const SizedBox(height:12),
-      const Text('От вопроса —\\nк пониманию.',style:TextStyle(fontSize:29,height:1.12,fontWeight:FontWeight.w900,letterSpacing:-.7)),
+      const Text('От вопроса —\nк пониманию.',style:TextStyle(fontSize:29,height:1.12,fontWeight:FontWeight.w900,letterSpacing:-.7)),
       const SizedBox(height:10),
       const Text('Сформулируй задачу, выбери формат помощи и сохрани запрос. Подключение ИИ — следующий этап разработки.',style:TextStyle(color:Colors.white70,height:1.5,fontSize:13)),
     ])),
