@@ -64,29 +64,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _editEntry({required bool note, StudyEntry? existing}) async {
-    final controller = TextEditingController(text: existing?.text ?? '');
     final text = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(existing == null ? (note ? 'Новая заметка' : 'Новое задание') : (note ? 'Изменить заметку' : 'Изменить задание')),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          minLines: 2,
-          maxLines: 6,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            hintText: note ? 'Запиши важную мысль…' : 'Что нужно сделать?',
-            alignLabelWithHint: true,
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Сохранить')),
-        ],
-      ),
+      builder: (_) => _EntryDialog(note: note, existing: existing),
     );
-    controller.dispose();
     if (text == null || text.isEmpty || !mounted) return;
 
     final current = note ? [..._notes] : [..._tasks];
@@ -631,5 +612,59 @@ class _Tag extends StatelessWidget {
         label: Text(label, style: const TextStyle(fontSize: 11)),
         backgroundColor: const Color(0xFF1C2138),
         side: const BorderSide(color: Color(0xFF303957)),
+      );
+}
+
+class _EntryDialog extends StatefulWidget {
+  const _EntryDialog({required this.note, this.existing});
+
+  final bool note;
+  final StudyEntry? existing;
+
+  @override
+  State<_EntryDialog> createState() => _EntryDialogState();
+}
+
+class _EntryDialogState extends State<_EntryDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.existing?.text ?? '');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.existing == null
+            ? (widget.note ? 'Новая заметка' : 'Новое задание')
+            : (widget.note ? 'Изменить заметку' : 'Изменить задание')),
+        content: TextField(
+          controller: _controller,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 6,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            hintText: widget.note ? 'Запиши важную мысль…' : 'Что нужно сделать?',
+            alignLabelWithHint: true,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, _controller.text.trim()),
+            child: const Text('Сохранить'),
+          ),
+        ],
       );
 }
