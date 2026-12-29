@@ -193,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           TextButton.icon(
             onPressed: () {
-              Clipboard.setData(ClipboardData(text: '${solution.question}\\n\\n${solution.answer}'));
+              Clipboard.setData(ClipboardData(text: '${solution.question}\n\n${solution.answer}'));
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Решение скопировано.')));
             },
             icon: const Icon(Icons.copy_rounded), label: const Text('Копировать'),
@@ -268,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
     const SizedBox(height:9),
     TextField(
       controller:_question,minLines:6,maxLines:12,maxLength:10000,
-      textCapitalization:TextCapitalization.sentences,onChanged:(_)=>setState((){}),
+      textCapitalization:TextCapitalization.sentences,onChanged:(_)=>setState(()=>_currentSolutionSaved=false),
       decoration:InputDecoration(
         hintText:'Вставь условие задачи, фрагмент кода, вопрос или учебный текст…',
         alignLabelWithHint:true,
@@ -283,13 +283,13 @@ class _HomeScreenState extends State<HomeScreen> {
         _label('ПРЕДМЕТ'),const SizedBox(height:7),
         DropdownButtonFormField<String>(isExpanded:true,initialValue:_subject,
           items:['Автоопределение',..._subjects.map((s)=>s.$1)].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),
-          onChanged:(v)=>setState(()=>_subject=v??_subject)),
+          onChanged:(v)=>setState(()=>{_subject=v??_subject;_currentSolutionSaved=false;})),
       ])),
       SizedBox(width:c.maxWidth>540?(c.maxWidth-12)/2:c.maxWidth,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         _label('ФОРМАТ ПОМОЩИ'),const SizedBox(height:7),
         DropdownButtonFormField<String>(isExpanded:true,initialValue:_mode,
           items:['Пошаговое решение','Объяснить теорию','Проверить мой ответ','Помочь с кодом','Перевести или разобрать текст','Подготовить материал'].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),
-          onChanged:(v)=>setState(()=>_mode=v??_mode)),
+          onChanged:(v)=>setState(()=>{_mode=v??_mode;_currentSolutionSaved=false;})),
       ])),
     ])),
     const SizedBox(height:18),
