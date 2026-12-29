@@ -141,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const Text('Сформулируй задачу, выбери формат помощи и сохрани запрос. Подключение ИИ — следующий этап разработки.',style:TextStyle(color:Colors.white70,height:1.5,fontSize:13)),
     ])),
     const SizedBox(height:22),
-    Row(children:[Expanded(child:_label('ТВОЁ ЗАДАНИЕ')),Text('\${_question.text.length}/10000',style:const TextStyle(color:Colors.white38,fontSize:10))]),
+    Row(children:[Expanded(child:_label('ТВОЁ ЗАДАНИЕ')),Text('${_question.text.length}/10000',style:const TextStyle(color:Colors.white38,fontSize:10))]),
     const SizedBox(height:9),
     TextField(
       controller:_question,minLines:6,maxLines:12,maxLength:10000,
