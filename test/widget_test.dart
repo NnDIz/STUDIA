@@ -14,7 +14,7 @@ void main() {
 
     expect(find.text('ТВОЙ УЧЕБНЫЙ ЦЕНТР'), findsOneWidget);
 
-    await tester.tap(find.text('Предметы').first);
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Предметы')));
     await tester.pumpAndSettle();
     expect(find.text('Твои направления'), findsOneWidget);
 
