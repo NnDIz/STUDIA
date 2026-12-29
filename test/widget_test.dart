@@ -16,7 +16,7 @@ void main() {
 
     await tester.tap(find.text('Предметы').first);
     await tester.pumpAndSettle();
-    expect(find.text('Математика'), findsOneWidget);
+    expect(find.text('Твои направления'), findsOneWidget);
 
   });
 
