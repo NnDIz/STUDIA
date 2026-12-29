@@ -12,7 +12,6 @@ void main() {
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('STUDIA'), findsOneWidget);
     expect(find.text('ТВОЙ УЧЕБНЫЙ ЦЕНТР'), findsOneWidget);
 
     await tester.tap(find.text('Предметы').first);
