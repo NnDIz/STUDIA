@@ -27,13 +27,16 @@
 - Keep secrets out of logs, analytics, crash reports and repository history.
 - Use migrations for every persistent schema change.
 
-## Current foundation (0.1.0)
+## Current foundation (0.2.0)
 
 Implemented:
 - Flutter app entry point and dark responsive shell.
 - Adaptive desktop sidebar / mobile bottom navigation.
-- Subject catalogue, solver placeholder, planner and notes views.
-- Local persistence for quick notes and tasks through SharedPreferences.
+- Subject catalogue with live search and subject detail sheets.
+- Planner with task creation, editing, completion and deletion.
+- Notes with creation, editing and deletion.
+- Local JSON persistence through a repository boundary; legacy 0.1.0 string lists are migrated on first read.
+- Overview dashboard with live task/note counts and active task preview.
 - Initial standalone C++20 core library with UTF-8 validation utility.
 
 Not implemented yet:
