@@ -52,7 +52,7 @@ class AiSolverService {
         continue;
       }
       if (line.startsWith('data:')) {
-        if (data.length > 0) data.write('\\n');
+        if (data.length > 0) data.write('\n');
         data.write(line.substring(5).trimLeft());
       }
     }
