@@ -87,10 +87,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await prefs.setString('studia.solver.history.v1', jsonEncode(next));
     if (mounted) setState(() => _history = next);
   }
-  void _openSubject(String name) {
-    setState(() { _subject = name; _tab = 0; });
-  }
-
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 820;
@@ -132,29 +128,74 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _page(){switch(_tab){case 1:return _subjectsPage();case 2:return _libraryPage();case 3:return _historyPage();default:return _solverPage();}}
 
   Widget _solverPage()=>ListView(padding:const EdgeInsets.fromLTRB(20,8,20,30),children:[
-    Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(borderRadius:BorderRadius.circular(25),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF30245B),Color(0xFF172C45),Color(0xFF14202F)]),border:Border.all(color:const Color(0xFF514580)),boxShadow:[BoxShadow(color:StudiaApp.violet.withOpacity(.10),blurRadius:28,offset:const Offset(0,12))]),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      const Text('STUDIA AI',style:TextStyle(color:StudiaApp.cyan,fontSize:10,letterSpacing:2,fontWeight:FontWeight.w800)),
-      const SizedBox(height:12),const Text('Разберёмся\nс любой задачей.',style:TextStyle(fontSize:29,height:1.12,fontWeight:FontWeight.w900,letterSpacing:-.7)),
-      const SizedBox(height:10),const Text('Математика, программирование, физика, языки, тексты и многое другое.',style:TextStyle(color:Colors.white70,height:1.5,fontSize:13)),
+    Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(
+      borderRadius:BorderRadius.circular(25),
+      gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF30245B),Color(0xFF172C45),Color(0xFF14202F)]),
+      border:Border.all(color:const Color(0xFF514580)),
+      boxShadow:[BoxShadow(color:StudiaApp.violet.withValues(alpha:.10),blurRadius:28,offset:const Offset(0,12))],
+    ),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      const Text('STUDIA WORKSPACE',style:TextStyle(color:StudiaApp.cyan,fontSize:10,letterSpacing:2,fontWeight:FontWeight.w800)),
+      const SizedBox(height:12),
+      const Text('От вопроса —\\nк пониманию.',style:TextStyle(fontSize:29,height:1.12,fontWeight:FontWeight.w900,letterSpacing:-.7)),
+      const SizedBox(height:10),
+      const Text('Сформулируй задачу, выбери формат помощи и сохрани запрос. Подключение ИИ — следующий этап разработки.',style:TextStyle(color:Colors.white70,height:1.5,fontSize:13)),
     ])),
-    const SizedBox(height:22),_label('ЧТО НУЖНО СДЕЛАТЬ?'),
+    const SizedBox(height:22),
+    Row(children:[Expanded(child:_label('ТВОЁ ЗАДАНИЕ')),Text('\${_question.text.length}/10000',style:const TextStyle(color:Colors.white38,fontSize:10))]),
     const SizedBox(height:9),
-    TextField(controller:_question,minLines:5,maxLines:10,textCapitalization:TextCapitalization.sentences,decoration:const InputDecoration(hintText:'Вставь условие задачи, код, вопрос или текст…',alignLabelWithHint:true,prefixIcon:Padding(padding:EdgeInsets.only(bottom:80),child:Icon(Icons.edit_note_rounded)))),
-    const SizedBox(height:14),
+    TextField(
+      controller:_question,minLines:6,maxLines:12,maxLength:10000,
+      textCapitalization:TextCapitalization.sentences,onChanged:(_)=>setState((){}),
+      decoration:InputDecoration(
+        hintText:'Вставь условие задачи, фрагмент кода, вопрос или учебный текст…',
+        alignLabelWithHint:true,
+        prefixIcon:const Padding(padding:EdgeInsets.only(bottom:100),child:Icon(Icons.edit_note_rounded)),
+        suffixIcon:IconButton(tooltip:'Очистить поле',onPressed:(){_question.clear();setState((){});},icon:const Icon(Icons.close_rounded)),
+        counterText:'',
+      ),
+    ),
+    const SizedBox(height:15),
     LayoutBuilder(builder:(context,c)=>Wrap(spacing:12,runSpacing:12,children:[
       SizedBox(width:c.maxWidth>540?(c.maxWidth-12)/2:c.maxWidth,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        _label('ПРЕДМЕТ'),const SizedBox(height:7),DropdownButtonFormField<String>(isExpanded:true,value:_subject,items:['Автоопределение',..._subjects.map((s)=>s.$1)].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),onChanged:(v)=>setState(()=>_subject=v??_subject)),
+        _label('ПРЕДМЕТ'),const SizedBox(height:7),
+        DropdownButtonFormField<String>(isExpanded:true,initialValue:_subject,
+          items:['Автоопределение',..._subjects.map((s)=>s.$1)].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),
+          onChanged:(v)=>setState(()=>_subject=v??_subject)),
       ])),
       SizedBox(width:c.maxWidth>540?(c.maxWidth-12)/2:c.maxWidth,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        _label('ФОРМАТ ПОМОЩИ'),const SizedBox(height:7),DropdownButtonFormField<String>(isExpanded:true,value:_mode,items:['Пошаговое решение','Объяснить теорию','Проверить мой ответ','Помочь с кодом','Перевести или разобрать текст','Подготовить материал'].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),onChanged:(v)=>setState(()=>_mode=v??_mode)),
+        _label('ФОРМАТ ПОМОЩИ'),const SizedBox(height:7),
+        DropdownButtonFormField<String>(isExpanded:true,initialValue:_mode,
+          items:['Пошаговое решение','Объяснить теорию','Проверить мой ответ','Помочь с кодом','Перевести или разобрать текст','Подготовить материал'].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),
+          onChanged:(v)=>setState(()=>_mode=v??_mode)),
       ])),
     ])),
+    const SizedBox(height:18),
+    Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:const Color(0xFF14192A),borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFF292F49))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Row(children:[const Icon(Icons.account_tree_outlined,color:StudiaApp.cyan,size:17),const SizedBox(width:8),const Text('СТРУКТУРА БУДУЩЕГО РЕШЕНИЯ',style:TextStyle(fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.0))]),
+      const SizedBox(height:12),
+      _workflowStep('01','Условие и исходные данные'),
+      _workflowStep('02','Метод, понятия и формулы'),
+      _workflowStep('03','Пошаговое объяснение'),
+      _workflowStep('04','Проверка и итоговый ответ'),
+    ])),
     const SizedBox(height:16),
-    SizedBox(height:50,child:FilledButton.icon(onPressed:_submit,icon:const Icon(Icons.auto_awesome_rounded),label:const Text('Подготовить запрос'))),
-    const SizedBox(height:10),const Text('Сейчас запросы сохраняются локально. Генерация решений, распознавание фото и анализ PDF появятся после подключения соответствующих сервисов.',style:TextStyle(color:Colors.white38,fontSize:11,height:1.45)),
-    const SizedBox(height:24),_label('ЧАСТО ИСПОЛЬЗУЕМЫЕ НАПРАВЛЕНИЯ'),const SizedBox(height:10),
-    Wrap(spacing:8,runSpacing:8,children:['Математика','Программирование','Физика','Электротехника','Английский','Компьютерные сети'].map((s)=>ActionChip(label:Text(s),onPressed:()=>setState(()=>_subject=s))).toList()),
+    SizedBox(height:52,child:FilledButton.icon(
+      onPressed:_question.text.trim().isEmpty?null:_submit,
+      icon:const Icon(Icons.bookmark_add_outlined),
+      label:const Text('Сохранить запрос в историю'),
+    )),
+    const SizedBox(height:10),
+    const Text('Важно: сейчас STUDIA сохраняет задание и его параметры на устройстве. Она ещё не генерирует решение. Не выдаём шаблон за ответ ИИ.',style:TextStyle(color:Colors.white38,fontSize:11,height:1.45)),
+    const SizedBox(height:24),_label('БЫСТРЫЙ ВЫБОР ПРЕДМЕТА'),const SizedBox(height:10),
+    Wrap(spacing:8,runSpacing:8,children:['Математика','Программирование','Физика','Электротехника','Английский','Компьютерные сети'].map((subject)=>ChoiceChip(
+      label:Text(subject),selected:_subject==subject,onSelected:(_)=>setState(()=>_subject=subject),
+    )).toList()),
   ]);
+
+  Widget _workflowStep(String number,String title)=>Padding(padding:const EdgeInsets.only(bottom:8),child:Row(children:[
+    Container(width:27,height:27,alignment:Alignment.center,decoration:BoxDecoration(color:StudiaApp.violet.withValues(alpha:.15),borderRadius:BorderRadius.circular(8)),child:Text(number,style:const TextStyle(color:StudiaApp.cyan,fontSize:9,fontWeight:FontWeight.w900))),
+    const SizedBox(width:10),Expanded(child:Text(title,style:const TextStyle(color:Colors.white70,fontSize:11))),
+  ]));
   Color _categoryColor(String name) {
     if(name.contains('Точные')) return const Color(0xFF8F7CFF);
     if(name.contains('IT')) return const Color(0xFF55C9E8);
