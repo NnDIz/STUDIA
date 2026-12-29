@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      STUDIA_API_BASE_URL: ${{ vars.STUDIA_API_BASE_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,7 +39,7 @@ jobs:
           rsvg-convert -w 192 -h 192 web/icons/studia.svg -o web/icons/studia-192.png
           rsvg-convert -w 512 -h 512 web/icons/studia.svg -o web/icons/studia-512.png
       - name: Build production web app
-        run: flutter build web --release --base-href /STUDIA/
+        run: flutter build web --release --base-href /STUDIA/ --dart-define=STUDIA_API_BASE_URL=$STUDIA_API_BASE_URL
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
