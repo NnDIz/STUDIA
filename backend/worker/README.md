@@ -6,6 +6,7 @@ Cloudflare Worker that keeps the model API key on the server and exposes a strea
 
 - GET /health — readiness and configuration status (never returns secrets).
 - POST /v1/solve — accepts question, subject, and mode; streams Server-Sent Events.
+- POST /v1/recognize-image — accepts a base64 JPEG, PNG or WebP image and returns extracted text as JSON.
 
 The gateway uses an OpenAI-compatible Chat Completions API.
 
@@ -32,3 +33,8 @@ For local development, create .dev.vars in this directory (ignored by Git) and a
 ## Production hardening
 
 The Worker includes a per-IP limit of 10 solve requests per 60 seconds through a Cloudflare Rate Limiting binding. Monitor provider usage and set a provider spending limit. CORS is not authentication and does not prevent non-browser clients from calling the endpoint. Add authenticated user sessions and additional abuse controls before a public launch. CORS is not authentication and does not prevent non-browser clients from calling the endpoint. Add authenticated user sessions and abuse controls before a public launch.
+
+
+## Image recognition
+
+`POST /v1/recognize-image` accepts `{ "image": "<base64>", "mimeType": "image/jpeg" }`. The Worker validates the MIME type and payload size, applies the same per-IP rate limit as solving, and forwards the image to the configured vision-capable OpenAI-compatible model. Set `STUDIA_VISION_MODEL` if the default `STUDIA_MODEL` does not support image input. The provider key remains a Worker Secret. The endpoint returns extracted text only; it does not solve the task.
