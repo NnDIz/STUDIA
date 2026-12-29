@@ -11,7 +11,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Разберёмся\nс любой задачей.'), findsOneWidget);
-    expect(find.text('Подготовить запрос'), findsOneWidget);
+    expect(find.text('Сохранить запрос в историю'), findsOneWidget);
     expect(find.text('Автоопределение'), findsOneWidget);
   });
 
@@ -20,8 +20,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'Решить 2x + 5 = 13');
-    await tester.ensureVisible(find.text('Подготовить запрос'));
-    await tester.tap(find.text('Подготовить запрос'));
+    await tester.ensureVisible(find.text('Сохранить запрос в историю'));
+    await tester.tap(find.text('Сохранить запрос в историю'));
     await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();
@@ -48,7 +48,7 @@ void main() {
     expect(find.text('Расчёт подсетей и масок'), findsOneWidget);
     await tester.tap(find.text('Расчёт подсетей и масок'));
     await tester.pumpAndSettle();
-    expect(find.text('Помоги выполнить задачу: Расчёт подсетей и масок. Объясни решение пошагово, покажи ход рассуждений и проверь результат.'), findsOneWidget);
+    expect(find.text('Предмет: Компьютерные сети. Тип задания: Расчёт подсетей и масок. Помоги выполнить задачу пошагово, объясни ход решения и проверь результат.'), findsOneWidget);
 
     await tester.tap(find.text('Библиотека').first);
     await tester.pumpAndSettle();
