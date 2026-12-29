@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'import_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../services/ai_solver_service.dart';
@@ -100,6 +101,23 @@ class _HomeScreenState extends State<HomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('studia.solver.history.v1', jsonEncode(next));
     if (mounted) setState(() => _history = next);
+  }
+
+  Future<void> _openImport() async {
+    final extracted = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const ImportScreen()),
+    );
+    if (!mounted || extracted == null || extracted.trim().isEmpty) return;
+    setState(() {
+      _question.text = extracted.trim();
+      _mode = 'Пошаговое решение';
+      _tab = 0;
+      _solveError = null;
+      _answer = '';
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Материал добавлен в решатель. Проверь условие перед отправкой.')),
+    );
   }
 
   Future<void> _submit() async {
@@ -287,6 +305,12 @@ class _HomeScreenState extends State<HomeScreen> {
         counterText:'',
       ),
     ),
+    const SizedBox(height:10),
+    Align(alignment:Alignment.centerLeft,child:OutlinedButton.icon(
+      onPressed:_solving?null:_openImport,
+      icon:const Icon(Icons.drive_folder_upload_outlined,size:18),
+      label:const Text('Импортировать фото, PDF или текст'),
+    )),
     const SizedBox(height:15),
     LayoutBuilder(builder:(context,c)=>Wrap(spacing:12,runSpacing:12,children:[
       SizedBox(width:c.maxWidth>540?(c.maxWidth-12)/2:c.maxWidth,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
