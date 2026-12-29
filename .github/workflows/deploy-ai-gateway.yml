@@ -20,6 +20,9 @@ jobs:
         working-directory: backend/worker
     steps:
       - uses: actions/checkout@v4
+      - name: Explain missing deployment credentials
+        if: ${{ env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '' }}
+        run: echo "Cloudflare deployment skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as repository Actions secrets."
       - uses: cloudflare/wrangler-action@v3
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
         with:
