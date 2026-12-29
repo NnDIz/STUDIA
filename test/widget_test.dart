@@ -20,6 +20,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'Решить 2x + 5 = 13');
+    await tester.ensureVisible(find.text('Подготовить запрос'));
     await tester.tap(find.text('Подготовить запрос'));
     await tester.pumpAndSettle();
 
@@ -38,7 +39,16 @@ void main() {
 
     await tester.tap(find.text('Предметы').first);
     await tester.pumpAndSettle();
-    expect(find.text('Компьютерные сети'), findsOneWidget);
+    expect(find.text('Точные науки'), findsOneWidget);
+    await tester.tap(find.text('IT и инженерия'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Компьютерные сети'));
+    await tester.tap(find.text('Компьютерные сети'));
+    await tester.pumpAndSettle();
+    expect(find.text('Расчёт подсетей и масок'), findsOneWidget);
+    await tester.tap(find.text('Расчёт подсетей и масок'));
+    await tester.pumpAndSettle();
+    expect(find.text('Помоги выполнить задачу: Расчёт подсетей и масок. Объясни решение пошагово, покажи ход рассуждений и проверь результат.'), findsOneWidget);
 
     await tester.tap(find.text('Библиотека').first);
     await tester.pumpAndSettle();
