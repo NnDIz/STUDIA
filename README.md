@@ -1,69 +1,63 @@
 # STUDIA
 
-**STUDIA** is a cross-platform study workspace designed for Windows, macOS, Linux, Android, iOS and the web.
+**STUDIA** — универсальный кроссплатформенный ИИ-помощник и решебник для учёбы: Windows, macOS, Linux, Android, iOS и Web.
 
-The goal is to bring subjects, explanations, problem solving, notes, assignments, exam preparation and study progress into one coherent application.
+Цель продукта — помогать разбираться с учебными задачами по разным дисциплинам: от математики и физики до программирования, языков, текстов, лабораторных и подготовки к экзаменам. Главный принцип — объяснять ход решения, а не только выдавать результат.
 
-## Technology
+## Основные разделы
 
-- Flutter / Dart — shared adaptive application UI.
-- C++20 — portable compute core for performance-sensitive algorithms.
-- SQLite — planned primary local database.
-- Provider-neutral AI gateway — planned AI integrations.
-- Platform secure storage — planned credential protection.
+- **Решить** — единое пространство для условия задачи, выбора дисциплины и формата помощи.
+- **Предметы** — каталог направлений и специализированные инструменты (развивается).
+- **Библиотека** — формулы, определения и краткие справочные материалы.
+- **История** — локально сохранённые запросы с возможностью повторить или удалить.
 
-## Current status
+## Текущий статус
 
-**Foundation 0.2.0 — active development.**
+**Universal Solver UI preview — активная разработка.**
 
-The current app shell includes:
-- Responsive desktop and mobile navigation.
-- Redesigned adaptive workspace with desktop sidebar and mobile navigation.
-- Searchable subject catalogue with subject detail cards.
-- Planner with task creation, editing, completion and deletion.
-- Notes with creation, editing and deletion.
-- Focus timer with 25 / 50 / 90-minute sessions and configurable breaks.
-- Persistent focus history with weekly and all-time study statistics.
-- Local JSON storage with automatic migration from the 0.1.0 data format.
-- Overview dashboard with live progress counters and active tasks.
-- Solver interface scaffold (AI execution is not connected yet).
-- Initial C++20 core library.
-- CI workflow for Dart analysis/tests and C++ compilation.
+Уже реализовано:
+- Адаптивная навигация: боковая панель на широких экранах и нижняя панель на телефонах.
+- Единый экран постановки учебной задачи.
+- Выбор предмета или автоопределение.
+- Выбор формата помощи: пошаговое решение, теория, проверка ответа, код, перевод/разбор текста, подготовка материала.
+- Каталог дисциплин.
+- Начальная библиотека справочных карточек с поиском.
+- Локальная история запросов (до 100 записей) и повтор запроса.
+- Тёмная тема и адаптивные карточки.
 
-This is not a production release. AI solving, OCR, synchronization, SQLite migrations, native installers and App Store / Play Store packages are not implemented yet.
+**Важно: ИИ пока не подключён.** Отправка формы сохраняет запрос локально и честно сообщает, что генерация решения ещё недоступна. OCR, импорт PDF, камера, облачная синхронизация и аккаунты также ещё не реализованы.
 
-## iPhone installation (PWA)
+## Технологии и архитектурные цели
 
-The `Deploy STUDIA Web App` workflow builds the Flutter web client for GitHub Pages. Once hosting is available, open the deployed URL in **Safari on iPhone**, tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**. STUDIA will appear on the Home Screen with its own icon.
+- Flutter / Dart — единый UI для desktop, mobile и web.
+- C++20 — переносимое ядро для вычислительных модулей, где оно действительно нужно.
+- SQLite — целевое локальное хранилище с миграциями.
+- Provider-neutral AI gateway — планируемый слой интеграции ИИ-провайдеров.
+- Platform secure storage — хранение ключей и секретов вне исходного кода.
+- Offline-first data layer и синхронизация — последующие этапы.
 
-A private GitHub repository on the free GitHub plan cannot use GitHub Pages. The repository must either be made public (which exposes source code) or deployed to an external host that supports private repositories. Do not change repository visibility without the owner's approval.
+## iPhone (PWA)
 
-The PWA is an installable web app, not a signed native iOS `.ipa`. Native iOS packaging requires Xcode on macOS and Apple signing; TestFlight / App Store distribution has additional Apple account requirements.
+Планируется публикация Flutter Web через GitHub Pages. После включения Pages и успешного деплоя открой сайт в Safari на iPhone → **Поделиться → На экран «Домой»**. Это устанавливаемая PWA, а не подписанный нативный .ipa.
 
-## Run locally
+Репозиторий сейчас публичный, поэтому исходный код доступен. Не менять видимость репозитория без отдельного согласования.
 
-Install the Flutter stable SDK, then generate the native runner projects once:
+## Запуск локально
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d chrome
+```
+
+Для генерации платформенных runner-проектов при необходимости:
 
 ```bash
 flutter create --platforms=android,ios,windows,linux,macos,web .
-flutter pub get
-flutter run
 ```
 
-The generated platform folders contain the standard Flutter launchers; keep project-specific native changes small and documented.
-
-Build for a supported target after enabling that platform in your Flutter installation:
-
-```bash
-flutter build windows
-flutter build linux
-flutter build macos
-flutter build apk
-flutter build ios
-flutter build web
-```
-
-Some targets require their native toolchains (Visual Studio on Windows, Xcode on macOS, Android SDK for Android).
+Для сборки нужны соответствующие платформенные SDK: Visual Studio для Windows, Xcode для iOS/macOS, Android SDK для Android.
 
 ## Native core
 
@@ -72,4 +66,4 @@ cmake -S native/core -B build/native
 cmake --build build/native --config Release
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for boundaries and implementation status.
+См. docs/ARCHITECTURE.md.
