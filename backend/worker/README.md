@@ -11,12 +11,13 @@ The gateway uses an OpenAI-compatible Chat Completions API.
 
 ## Deploy
 
-1. Install Node.js and Wrangler: npm install --global wrangler.
-2. From this directory run wrangler login.
-3. Set the provider key as a secret: wrangler secret put OPENAI_API_KEY.
-4. Deploy: wrangler deploy.
-5. In Cloudflare Worker settings, configure ALLOWED_ORIGINS with the exact web origin(s) that may call the API.
+1. Create a Cloudflare API token with permission to deploy Workers and copy the account ID.
+2. Add GitHub repository Actions secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+3. Run the GitHub Actions workflow Deploy STUDIA AI Gateway, or install Wrangler locally and run wrangler deploy from this directory.
+4. In the deployed Worker settings, add OPENAI_API_KEY as a Secret. Never add it as a plain variable.
+5. Configure ALLOWED_ORIGINS with the exact GitHub Pages origin (for example https://nndiz.github.io) and any other web origins you control.
 6. Optionally set OPENAI_BASE_URL and STUDIA_MODEL to use another OpenAI-compatible provider/model.
+7. Copy the Worker URL and add it as the GitHub repository Actions variable STUDIA_API_BASE_URL. The Pages build workflow injects this URL into Flutter.
 
 Never commit API keys, .dev.vars, or production secrets. The public Flutter bundle must contain only the gateway URL.
 
