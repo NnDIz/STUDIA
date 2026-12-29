@@ -82,4 +82,4 @@ Each discipline contains a curated list of task types. Selecting a task prepares
 
 ## AI Gateway setup
 
-See [backend/worker/README.md](backend/worker/README.md) for deployment, server-side secrets, allowed origins and rate-limit hardening. The Flutter client is built with `--dart-define=STUDIA_API_BASE_URL=https://YOUR-WORKER.workers.dev`. Until a Worker URL and provider secret are configured, the app keeps local request history and shows a clear setup message instead of pretending to solve tasks.
+See [backend/worker/README.md](backend/worker/README.md) for deployment, server-side secrets, allowed origins and rate-limit hardening. The Flutter client is built with `--dart-define=STUDIA_API_BASE_URL=https://YOUR-WORKER.workers.dev`. For GitHub Pages, add the repository variable `STUDIA_API_BASE_URL` under Settings → Secrets and variables → Actions → Variables; the deploy workflow passes it into the Web build. Until a Worker URL and provider secret are configured, the app keeps local request history and shows a clear setup message instead of pretending to solve tasks.
