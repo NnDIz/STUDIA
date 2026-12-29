@@ -67,7 +67,7 @@ class _FocusScreenState extends State<FocusScreen> with WidgetsBindingObserver {
     final remaining = end == null ? _remainingSeconds : end.difference(DateTime.now()).inSeconds;
     _ticker?.cancel();
     setState(() {
-      _remainingSeconds = remaining.clamp(0, _minutes * 60);
+      _remainingSeconds = remaining.clamp(0, _minutes * 60).toInt();
       _isRunning = false;
       _endsAt = null;
     });
@@ -159,7 +159,7 @@ class _FocusScreenState extends State<FocusScreen> with WidgetsBindingObserver {
         .where((session) => session.completedAt.isAfter(weekStart))
         .fold<int>(0, (sum, session) => sum + session.minutes);
     final presets = _isBreak ? _breakPresets : _focusPresets;
-    final progress = (_remainingSeconds / (_minutes * 60)).clamp(0.0, 1.0);
+    final progress = (_remainingSeconds / (_minutes * 60)).clamp(0.0, 1.0).toDouble();
 
     return ListView(
       key: const PageStorageKey('focus'),
@@ -203,7 +203,7 @@ class _FocusScreenState extends State<FocusScreen> with WidgetsBindingObserver {
                 Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(_isBreak ? 'ПЕРЕДЫШКА' : 'ВРЕМЯ ФОКУСА', style: const TextStyle(fontSize: 10, letterSpacing: 2, color: Colors.white54, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
-                  Text(_clock(_remainingSeconds), style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w800, letterSpacing: -2, fontFeatures: [FontFeature.tabularFigures()])),
+                  Text(_clock(_remainingSeconds), style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w800, letterSpacing: -2)),
                   const SizedBox(height: 5),
                   Text(_isRunning ? 'Идёт отсчёт' : (_remainingSeconds == 0 ? 'Время вышло' : 'Можно начинать'), style: const TextStyle(color: Colors.white54, fontSize: 11)),
                 ]),
