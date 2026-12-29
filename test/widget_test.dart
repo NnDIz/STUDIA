@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Разберёмся\nс любой задачей.'), findsOneWidget);
+    expect(find.text('От вопроса —\nк пониманию.'), findsOneWidget);
     expect(find.text('Сохранить запрос в историю'), findsOneWidget);
     expect(find.text('Автоопределение'), findsOneWidget);
   });
