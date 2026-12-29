@@ -14,13 +14,17 @@ The goal is to bring subjects, explanations, problem solving, notes, assignments
 
 ## Current status
 
-**Foundation 0.1.0 — early development.**
+**Foundation 0.2.0 — active development.**
 
 The current app shell includes:
 - Responsive desktop and mobile navigation.
-- Subject catalogue.
-- Solver screen scaffold (AI execution is not connected yet).
-- Planner and notes with local on-device persistence.
+- Redesigned adaptive workspace with desktop sidebar and mobile navigation.
+- Searchable subject catalogue with subject detail cards.
+- Planner with task creation, editing, completion and deletion.
+- Notes with creation, editing and deletion.
+- Local JSON storage with automatic migration from the 0.1.0 data format.
+- Overview dashboard with live progress counters and active tasks.
+- Solver interface scaffold (AI execution is not connected yet).
 - Initial C++20 core library.
 - CI workflow for Dart analysis/tests and C++ compilation.
 
