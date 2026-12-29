@@ -13,12 +13,14 @@
 
 ## Текущий статус
 
-**STUDIA 0.4.0 — Solver Workspace preview.**
+**STUDIA 0.5.0 — AI Engine preview.**
 
 Уже реализовано:
 - Адаптивная навигация: боковая панель на широких экранах и нижняя панель на телефонах.
 - Solver Workspace с расширенным полем задания, счётчиком символов, выбором предмета и режима помощи.
-- Визуальная структура будущего решения: условие, метод и формулы, пошаговое объяснение, проверка и итог.
+- Визуальная структура ответа: условие, метод и формулы, пошаговое объяснение, проверка и итог.
+- Клиент AI Gateway с потоковым выводом ответа и обработкой ошибок.
+- Серверный Cloudflare Worker-шлюз для OpenAI-совместимых API; ключ провайдера хранится только в Worker Secret.
 - Выбор предмета или автоопределение.
 - Выбор формата помощи: пошаговое решение, теория, проверка ответа, код, перевод/разбор текста, подготовка материала.
 - Поиск по каталогу с автоматическим раскрытием совпавших дисциплин и быстрым переносом выбранного задания в решатель.
@@ -27,14 +29,14 @@
 - Локальная история запросов (до 100 записей) и повтор запроса.
 - Тёмная тема и адаптивные карточки.
 
-**Важно: ИИ пока не подключён.** Отправка формы сохраняет запрос локально и честно сообщает, что генерация решения ещё недоступна. OCR, импорт PDF, камера, облачная синхронизация и аккаунты также ещё не реализованы.
+**Важно: генерация ответов заработает после развёртывания AI Gateway и настройки серверного ключа.** Сам Worker и Flutter-клиент уже добавлены, но реальный адрес шлюза и ключ провайдера ещё не настроены в окружении. Не помещай ключ в Flutter, GitHub Pages или публичные GitHub Secrets, доступные сборке клиента. OCR, импорт PDF, камера, облачная синхронизация и аккаунты ещё не реализованы.
 
 ## Технологии и архитектурные цели
 
 - Flutter / Dart — единый UI для desktop, mobile и web.
 - C++20 — переносимое ядро для вычислительных модулей, где оно действительно нужно.
 - SQLite — целевое локальное хранилище с миграциями.
-- Provider-neutral AI gateway — планируемый слой интеграции ИИ-провайдеров.
+- Provider-neutral AI gateway — Cloudflare Worker с OpenAI-совместимым API и SSE streaming.
 - Platform secure storage — хранение ключей и секретов вне исходного кода.
 - Offline-first data layer и синхронизация — последующие этапы.
 
@@ -76,3 +78,8 @@ cmake --build build/native --config Release
 STUDIA includes a searchable catalog grouped by learning area. It covers mathematics, physics, chemistry, electrical engineering, informatics, programming, algorithms, databases, computer networks, operating systems, system administration, computer architecture, electronics, robotics, languages, Russian, literature, history, social studies, geography, biology, philosophy, economics, laboratory work, practical assignments, reports, exam preparation, and text/document analysis.
 
 Each discipline contains a curated list of task types. Selecting a task prepares a subject-specific prompt in the solver. This is a catalog and prompt-preparation feature; it does not mean AI execution is connected yet.
+
+
+## AI Gateway setup
+
+See [backend/worker/README.md](backend/worker/README.md) for deployment, server-side secrets, allowed origins and rate-limit hardening. The Flutter client is built with `--dart-define=STUDIA_API_BASE_URL=https://YOUR-WORKER.workers.dev`. Until a Worker URL and provider secret are configured, the app keeps local request history and shows a clear setup message instead of pretending to solve tasks.
