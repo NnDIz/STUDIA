@@ -15,6 +15,9 @@ void main() {
     expect(find.text('Автоопределение'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Решить с помощью ИИ'), 250, scrollable: find.byType(Scrollable).first);
     expect(find.text('Решить с помощью ИИ'), findsOneWidget);
+    await tester.tap(find.text('Решить с помощью ИИ'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Сервер ИИ ещё не настроен'), findsOneWidget);
   });
 
   testWidgets('saves a request to local history and can repeat it', (tester) async {
