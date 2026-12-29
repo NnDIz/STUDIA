@@ -5,6 +5,7 @@ import 'dart:convert';
 import '../services/ai_solver_service.dart';
 import '../services/saved_solution_repository.dart';
 import '../models/saved_solution.dart';
+import '../widgets/solution_content.dart';
 import '../studia_app.dart';
 import '../data/subject_catalog.dart';
 
@@ -192,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 18),
               const Text('ПОЛНОЕ РЕШЕНИЕ', style: TextStyle(fontSize: 10, letterSpacing: 1.2, color: StudiaApp.cyan, fontWeight: FontWeight.w800)),
               const SizedBox(height: 7),
-              SelectableText(solution.answer, style: const TextStyle(color: Colors.white70, height: 1.6, fontSize: 13)),
+              SolutionContent(content: solution.answer),
               const SizedBox(height: 14),
               Text('Сохранено: ${solution.createdAt.toLocal().toString().substring(0, 16)}',
                 style: const TextStyle(color: Colors.white38, fontSize: 10)),
@@ -327,14 +328,14 @@ class _HomeScreenState extends State<HomeScreen> {
         const Icon(Icons.auto_awesome_rounded,color:StudiaApp.cyan,size:17),const SizedBox(width:8),
         const Expanded(child:Text('ОТВЕТ STUDIA',style:TextStyle(fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1.2))),
         if(_solving)const Text('ГЕНЕРАЦИЯ',style:TextStyle(color:StudiaApp.cyan,fontSize:9,letterSpacing:1)),
-        if(!_solving && _answer.trim().isNotEmpty) IconButton(
+        if(!_solving && _solveError == null && _answer.trim().isNotEmpty) IconButton(
           tooltip:_currentSolutionSaved?'Уже сохранено':'Сохранить полное решение',
           onPressed:_currentSolutionSaved?null:_saveCurrentSolution,
           icon:Icon(_currentSolutionSaved?Icons.bookmark_added_rounded:Icons.bookmark_add_outlined,color:_currentSolutionSaved?StudiaApp.cyan:null),
         ),
       ]),
       const SizedBox(height:12),
-      SelectableText(_answer.isEmpty?'Подготавливаю ответ…':_answer,style:const TextStyle(color:Colors.white70,fontSize:13,height:1.55)),
+      SolutionContent(content:_answer.isEmpty?'Подготавливаю ответ…':_answer),
     ])),
     const SizedBox(height:24),_label('БЫСТРЫЙ ВЫБОР ПРЕДМЕТА'),const SizedBox(height:10),
     Wrap(spacing:8,runSpacing:8,children:['Математика','Программирование','Физика','Электротехника','Английский','Компьютерные сети'].map((subject)=>ChoiceChip(
