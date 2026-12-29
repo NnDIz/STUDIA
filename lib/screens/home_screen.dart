@@ -234,7 +234,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children:visible.map((subject){
           final name=subject['name'] as String;final topics=subject['topics'] as String;final tasks=subject['tasks'] as List<String>;
           return Container(margin:const EdgeInsets.only(top:6),decoration:BoxDecoration(color:const Color(0xFF1A2033),borderRadius:BorderRadius.circular(14)),child:Theme(data:Theme.of(context).copyWith(dividerColor:Colors.transparent),child:ExpansionTile(
-            key:PageStorageKey<String>('subject-$name'),tilePadding:const EdgeInsets.symmetric(horizontal:13,vertical:2),childrenPadding:const EdgeInsets.fromLTRB(13,0,13,14),
+            key:PageStorageKey<String>('subject-$name'),initiallyExpanded:_filter.isNotEmpty,tilePadding:const EdgeInsets.symmetric(horizontal:13,vertical:2),childrenPadding:const EdgeInsets.fromLTRB(13,0,13,14),
             leading:Container(width:32,height:32,decoration:BoxDecoration(color:color.withOpacity(.12),borderRadius:BorderRadius.circular(10)),child:Icon(Icons.menu_book_rounded,color:color,size:17)),
             title:Text(name,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:12)),
             subtitle:Text('${tasks.length} направлений · $topics',maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white54,fontSize:9,height:1.35)),
