@@ -30,7 +30,7 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('studia.solver.history.v1'), contains('2x + 5 = 13'));
-    expect(find.textContaining('запрос сохранён'), findsOneWidget);
+    expect(find.textContaining('Запрос сохранён'), findsOneWidget);
 
     await tester.tap(find.text('История'));
     await tester.pumpAndSettle();
