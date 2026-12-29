@@ -164,22 +164,22 @@ class _HomeScreenState extends State<HomeScreen> {
       final category=group['category'] as String;
       final subjects=group['subjects'] as List<Map<String,Object>>;
       final visible=subjects.where((subject){
-        final haystack='\u0024{subject['name']} \u0024{subject['topics']} \u0024{(subject['tasks'] as List<String>).join(' ')}'.toLowerCase();
+        final haystack='${subject['name']} ${subject['topics']} ${(subject['tasks'] as List<String>).join(' ')}'.toLowerCase();
         return haystack.contains(_filter);
       }).toList();
       if(visible.isEmpty)return const SizedBox.shrink();
       return Card(margin:const EdgeInsets.only(bottom:10),child:ExpansionTile(
         initiallyExpanded:_filter.isNotEmpty,
         title:Text(category,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:15)),
-        subtitle:Text('\u0024{visible.length} дисциплин',style:const TextStyle(color:Colors.white54,fontSize:11)),
+        subtitle:Text('${visible.length} дисциплин',style:const TextStyle(color:Colors.white54,fontSize:11)),
         children:visible.map((subject){
           final name=subject['name'] as String;
           final topics=subject['topics'] as String;
           final tasks=subject['tasks'] as List<String>;
           return ExpansionTile(
-            key:PageStorageKey<String>('subject-\u0024name'),
+            key:PageStorageKey<String>('subject-$name'),
             title:Text(name,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:13)),
-            subtitle:Text('\u0024{tasks.length} типов задач · \u0024topics',style:const TextStyle(color:Colors.white54,fontSize:10)),
+            subtitle:Text('${tasks.length} типов задач · $topics',style:const TextStyle(color:Colors.white54,fontSize:10)),
             childrenPadding:const EdgeInsets.fromLTRB(14,0,14,14),
             children:[
               Align(alignment:Alignment.centerLeft,child:Text('ВЫБЕРИ ТИП ЗАДАЧИ',style:TextStyle(color:StudiaApp.cyan,fontSize:9,letterSpacing:1.2,fontWeight:FontWeight.w800))),
@@ -191,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   setState((){
                     _subject=name;
                     _mode=task;
-                    _question.text='Помоги выполнить задачу: \u0024task. Объясни решение пошагово, покажи ход рассуждений и проверь результат.';
+                    _question.text='Помоги выполнить задачу: $task. Объясни решение пошагово, покажи ход рассуждений и проверь результат.';
                     _tab=0;
                   });
                 },
