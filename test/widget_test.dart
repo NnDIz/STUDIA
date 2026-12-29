@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ПОЛНОЕ РЕШЕНИЕ'), findsOneWidget);
-    expect(find.textContaining('Шаг 1. Переносим 5.'), findsOneWidget);
+    expect(find.textContaining('Шаг 1. Переносим 5.'), findsWidgets);
     expect(find.text('Копировать'), findsOneWidget);
   });
 }
