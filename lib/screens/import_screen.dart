@@ -247,6 +247,7 @@ class _ImportScreenState extends State<ImportScreen> {
             maxLines: 22,
             maxLength: _maxTextChars,
             enabled: !_busy,
+            onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               hintText: 'После импорта здесь появится извлечённый текст. Его можно отредактировать перед передачей в решатель.',
               alignLabelWithHint: true,
