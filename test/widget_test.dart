@@ -11,6 +11,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('От вопроса —\nк пониманию.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Объясни закон Ома');
     await tester.scrollUntilVisible(find.text('Автоопределение'), 250, scrollable: find.byType(Scrollable).first);
     expect(find.text('Автоопределение'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Решить с помощью ИИ'), 250, scrollable: find.byType(Scrollable).first);
