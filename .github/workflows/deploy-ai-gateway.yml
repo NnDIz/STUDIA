@@ -1,0 +1,25 @@
+name: Deploy STUDIA AI Gateway
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/studia-workspace-v0-2
+    paths:
+      - "backend/worker/**"
+      - ".github/workflows/deploy-ai-gateway.yml"
+
+jobs:
+  deploy:
+    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
