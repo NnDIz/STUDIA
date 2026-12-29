@@ -29,6 +29,9 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Map<String, String>> _history = [];
   List<SavedSolution> _savedSolutions = [];
   bool _currentSolutionSaved = false;
+  String _activeSolvedQuestion = '';
+  String _activeSolvedSubject = 'Автоопределение';
+  String _activeSolvedMode = 'Пошаговое решение';
   bool _loading = true;
 
   static const _nav = [
@@ -113,14 +116,20 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() => _solveError = 'AI_ENDPOINT_NOT_CONFIGURED');
       return;
     }
+    final question = _question.text.trim();
+    final subject = _subject;
+    final mode = _mode;
+    _activeSolvedQuestion = question;
+    _activeSolvedSubject = subject;
+    _activeSolvedMode = mode;
     await _persistRequest();
     if (!mounted) return;
     setState(() { _solving = true; _answer = ''; _solveError = null; _currentSolutionSaved = false; });
     try {
       await for (final chunk in _aiService.solve(
-        question: _question.text.trim(),
-        subject: _subject,
-        mode: _mode,
+        question: question,
+        subject: subject,
+        mode: mode,
       )) {
         if (!mounted) return;
         setState(() => _answer += chunk);
@@ -148,10 +157,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() => _history = next);
   }
   Future<void> _saveCurrentSolution() async {
-    if (_question.text.trim().isEmpty || _answer.trim().isEmpty || _solving || _currentSolutionSaved) return;
+    if (_activeSolvedQuestion.isEmpty || _answer.trim().isEmpty || _solving || _solveError != null || _currentSolutionSaved) return;
     final solution = SavedSolution.create(
-      question: _question.text.trim(), answer: _answer.trim(),
-      subject: _subject, mode: _mode,
+      question: _activeSolvedQuestion, answer: _answer.trim(),
+      subject: _activeSolvedSubject, mode: _activeSolvedMode,
     );
     final next = await _solutionRepository.save(solution);
     if (!mounted) return;
@@ -268,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
     const SizedBox(height:9),
     TextField(
       controller:_question,minLines:6,maxLines:12,maxLength:10000,
-      textCapitalization:TextCapitalization.sentences,onChanged:(_)=>setState(()=>_currentSolutionSaved=false),
+      textCapitalization:TextCapitalization.sentences,onChanged:(_)=>setState((){}),
       decoration:InputDecoration(
         hintText:'Вставь условие задачи, фрагмент кода, вопрос или учебный текст…',
         alignLabelWithHint:true,
@@ -283,13 +292,13 @@ class _HomeScreenState extends State<HomeScreen> {
         _label('ПРЕДМЕТ'),const SizedBox(height:7),
         DropdownButtonFormField<String>(isExpanded:true,initialValue:_subject,
           items:['Автоопределение',..._subjects.map((s)=>s.$1)].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),
-          onChanged:(v)=>setState(() {_subject=v??_subject;_currentSolutionSaved=false;})),
+          onChanged:(v)=>setState(()=>_subject=v??_subject)),
       ])),
       SizedBox(width:c.maxWidth>540?(c.maxWidth-12)/2:c.maxWidth,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         _label('ФОРМАТ ПОМОЩИ'),const SizedBox(height:7),
         DropdownButtonFormField<String>(isExpanded:true,initialValue:_mode,
           items:['Пошаговое решение','Объяснить теорию','Проверить мой ответ','Помочь с кодом','Перевести или разобрать текст','Подготовить материал'].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),
-          onChanged:(v)=>setState(() {_mode=v??_mode;_currentSolutionSaved=false;})),
+          onChanged:(v)=>setState(()=>_mode=v??_mode)),
       ])),
     ])),
     const SizedBox(height:18),
