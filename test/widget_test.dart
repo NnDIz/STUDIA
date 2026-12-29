@@ -48,6 +48,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Подготовить конспект'), findsOneWidget);
-    expect(SharedPreferences.getMockInitialValues()['studia.tasks.v2'], isNotNull);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('studia.tasks.v2'), contains('Подготовить конспект'));
   });
 }
