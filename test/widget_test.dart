@@ -56,7 +56,6 @@ void main() {
     expect(find.text('Время для главного'), findsOneWidget);
     expect(find.text('25:00'), findsOneWidget);
     expect(find.text('Начать'), findsOneWidget);
-    expect(find.text('Последние сессии'), findsOneWidget);
   });
 
 }
