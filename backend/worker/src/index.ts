@@ -173,6 +173,70 @@ async function handleSolve(request: Request, env: Env, cors: Headers): Promise<R
   });
 }
 
+
+async function handleRecognizeImage(request: Request, env: Env, cors: Headers): Promise<Response> {
+  if (!env.OPENAI_API_KEY) return json({ error: "AI_NOT_CONFIGURED", message: "Серверный ключ ИИ ещё не настроен." }, 503, cors);
+  const clientIp = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const rate = await env.STUDIA_RATE_LIMITER.limit({ key: clientIp });
+  if (!rate.success) return json({ error: "RATE_LIMITED", message: "Слишком много запросов. Подожди минуту и попробуй снова." }, 429, cors);
+  const rawBody = await request.text();
+  if (new TextEncoder().encode(rawBody).byteLength > 7_000_000) return json({ error: "REQUEST_TOO_LARGE", message: "Изображение слишком большое." }, 413, cors);
+  let body: { image?: unknown; mimeType?: unknown };
+  try { body = JSON.parse(rawBody) as { image?: unknown; mimeType?: unknown }; }
+  catch { return json({ error: "INVALID_JSON" }, 400, cors); }
+  const image = typeof body.image === "string" ? body.image : "";
+  const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
+  if (!image || image.length > 6_800_000) return json({ error: "IMAGE_REQUIRED" }, 400, cors);
+  if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) return json({ error: "UNSUPPORTED_IMAGE_TYPE" }, 415, cors);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(image)) return json({ error: "INVALID_IMAGE_DATA" }, 400, cors);
+
+  const baseUrl = (env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
+  let upstream: Response;
+  try {
+    upstream = await fetch(baseUrl + "/chat/completions", {
+      method: "POST",
+      headers: { authorization: "Bearer " + env.OPENAI_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: env.STUDIA_VISION_MODEL ?? env.STUDIA_MODEL ?? "gpt-4.1-mini",
+        temperature: 0.1,
+        max_tokens: 2500,
+        messages: [
+          { role: "system", content: "Ты модуль распознавания STUDIA. Извлеки с изображения учебное задание максимально точно. Сохрани формулы, числа, индексы, знаки, таблицы и структуру. Не решай задачу, не додумывай нечитаемые фрагменты: отмечай их как [неразборчиво]. Верни только распознанный текст на исходном языке." },
+          { role: "user", content: [
+            { type: "text", text: "Распознай весь читаемый текст и условие задачи на изображении." },
+            { type: "image_url", image_url: { url: "data:" + mimeType + ";base64," + image, detail: "high" } },
+          ] },
+        ],
+      }),
+      signal: AbortSignal.timeout(90_000),
+    });
+  } catch {
+    return json({ error: "UPSTREAM_UNAVAILABLE", message: "Не удалось связаться с AI-провайдером распознавания." }, 502, cors);
+  }
+
+  const raw = await upstream.text();
+  if (!upstream.ok) {
+    let message = "AI provider rejected the image.";
+    try { message = errorMessage(JSON.parse(raw)); } catch { /* safe fallback */ }
+    return json({ error: "UPSTREAM_ERROR", message: message.slice(0, 400) }, 502, cors);
+  }
+  try {
+    const payload = JSON.parse(raw) as { choices?: Array<{ message?: { content?: unknown } }> };
+    const content = payload.choices?.[0]?.message?.content;
+    const text = typeof content === "string"
+      ? content
+      : Array.isArray(content)
+        ? content.map((part) => part && typeof part === "object" && "text" in part
+          ? String((part as { text: unknown }).text)
+          : "").join("\n")
+        : "";
+    if (!text.trim()) return json({ error: "EMPTY_RECOGNITION", message: "Модель не смогла извлечь текст с изображения." }, 422, cors);
+    return json({ text: text.slice(0, 28_000) }, 200, cors);
+  } catch {
+    return json({ error: "INVALID_UPSTREAM_RESPONSE", message: "Некорректный ответ AI-провайдера." }, 502, cors);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const cors = corsHeaders(request, env);
