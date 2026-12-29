@@ -22,6 +22,8 @@ The current app shell includes:
 - Searchable subject catalogue with subject detail cards.
 - Planner with task creation, editing, completion and deletion.
 - Notes with creation, editing and deletion.
+- Focus timer with 25 / 50 / 90-minute sessions and configurable breaks.
+- Persistent focus history with weekly and all-time study statistics.
 - Local JSON storage with automatic migration from the 0.1.0 data format.
 - Overview dashboard with live progress counters and active tasks.
 - Solver interface scaffold (AI execution is not connected yet).
