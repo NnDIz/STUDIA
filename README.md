@@ -67,3 +67,10 @@ cmake --build build/native --config Release
 ```
 
 См. docs/ARCHITECTURE.md.
+
+
+## Subject and task catalog
+
+STUDIA includes a searchable catalog grouped by learning area. It covers mathematics, physics, chemistry, electrical engineering, informatics, programming, algorithms, databases, computer networks, operating systems, system administration, computer architecture, electronics, robotics, languages, Russian, literature, history, social studies, geography, biology, philosophy, economics, laboratory work, practical assignments, reports, exam preparation, and text/document analysis.
+
+Each discipline contains a curated list of task types. Selecting a task prepares a subject-specific prompt in the solver. This is a catalog and prompt-preparation feature; it does not mean AI execution is connected yet.
