@@ -9,8 +9,8 @@ void main() {
   });
 
   testWidgets('renders the STUDIA workspace and primary sections', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1200, 900));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
