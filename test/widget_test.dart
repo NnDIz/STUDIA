@@ -11,9 +11,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('От вопроса —\nк пониманию.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Автоопределение'), 250, scrollable: find.byType(Scrollable).first);
     expect(find.text('Автоопределение'), findsOneWidget);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Решить с помощью ИИ'), 250, scrollable: find.byType(Scrollable).first);
     expect(find.text('Решить с помощью ИИ'), findsOneWidget);
   });
 
@@ -22,8 +22,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'Решить 2x + 5 = 13');
-    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Только сохранить запрос'), 250, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Только сохранить запрос'));
     await tester.pumpAndSettle();
 
