@@ -26,7 +26,7 @@ class _ImportScreenState extends State<ImportScreen> {
   int? _pdfPages;
 
   static const _maxFileBytes = 12 * 1024 * 1024;
-  static const _maxImageBytes = 5 * 1024 * 1024;
+  static const _maxImageBytes = 4 * 1024 * 1024;
   static const _maxPdfPages = 30;
   static const _maxTextChars = 28000;
 
