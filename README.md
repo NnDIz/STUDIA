@@ -24,7 +24,15 @@ The current app shell includes:
 - Initial C++20 core library.
 - CI workflow for Dart analysis/tests and C++ compilation.
 
-This is not a production release. AI solving, OCR, synchronization, SQLite migrations, installers and mobile store packages are not implemented yet.
+This is not a production release. AI solving, OCR, synchronization, SQLite migrations, native installers and App Store / Play Store packages are not implemented yet.
+
+## iPhone installation (PWA)
+
+The `Deploy STUDIA Web App` workflow builds the Flutter web client for GitHub Pages. Once hosting is available, open the deployed URL in **Safari on iPhone**, tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**. STUDIA will appear on the Home Screen with its own icon.
+
+A private GitHub repository on the free GitHub plan cannot use GitHub Pages. The repository must either be made public (which exposes source code) or deployed to an external host that supports private repositories. Do not change repository visibility without the owner's approval.
+
+The PWA is an installable web app, not a signed native iOS `.ipa`. Native iOS packaging requires Xcode on macOS and Apple signing; TestFlight / App Store distribution has additional Apple account requirements.
 
 ## Run locally
 
