@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - feature/studia-workspace-v0-2
     paths:
       - "backend/worker/**"
