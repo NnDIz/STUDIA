@@ -46,7 +46,7 @@ void main() {
     expect(find.text('Расчёт подсетей и масок'), findsOneWidget);
     await tester.tap(find.text('Расчёт подсетей и масок'));
     await tester.pumpAndSettle();
-    expect(find.text('Предмет: Компьютерные сети. Тип задания: Расчёт подсетей и масок. Помоги выполнить задачу пошагово, объясни ход решения и проверь результат.'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField).first).controller!.text, 'Предмет: Компьютерные сети. Тип задания: Расчёт подсетей и масок. Помоги выполнить задачу пошагово, объясни ход решения и проверь результат.');
 
     await tester.tap(find.text('Библиотека').first);
     await tester.pumpAndSettle();
