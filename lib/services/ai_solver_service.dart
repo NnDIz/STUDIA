@@ -90,6 +90,42 @@ class AiSolverService {
     }
   }
 
+  Future<String> recognizeImage({required List<int> bytes, required String mimeType}) async {
+    if (!isConfigured) throw StateError('AI_ENDPOINT_NOT_CONFIGURED');
+    final root = _baseUrl.replaceFirst(RegExp(r'/+
+}
+
+class AiSolverException implements Exception {
+  final String message;
+  final int? statusCode;
+
+  const AiSolverException(this.message, this.statusCode);
+
+  @override
+  String toString() => message;
+}
+), '');
+    final response = await _client.post(
+      Uri.parse(root + '/v1/recognize-image'),
+      headers: {'content-type': 'application/json', 'accept': 'application/json'},
+      body: jsonEncode({
+        'image': base64Encode(bytes),
+        'mimeType': mimeType,
+      }),
+    ).timeout(const Duration(seconds: 90));
+    final dynamic decoded;
+    try { decoded = jsonDecode(response.body); }
+    catch (_) { throw AiSolverException('Сервер распознавания вернул некорректный ответ.', response.statusCode); }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final message = decoded is Map ? (decoded['message'] ?? decoded['error'])?.toString() : null;
+      throw AiSolverException(message ?? 'Ошибка распознавания изображения (HTTP ${response.statusCode}).', response.statusCode);
+    }
+    if (decoded is! Map || decoded['text'] is! String) {
+      throw const AiSolverException('Сервер не вернул распознанный текст.', null);
+    }
+    return decoded['text'] as String;
+  }
+
   void dispose() => _client.close();
 }
 
