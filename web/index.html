@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="STUDIA — твоё пространство для учёбы, задач, заметок и подготовки к экзаменам.">
+  <meta name="theme-color" content="#090B14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="STUDIA">
+  <link rel="icon" type="image/svg+xml" href="icons/studia.svg">
+  <link rel="apple-touch-icon" href="icons/studia.svg">
+  <link rel="manifest" href="manifest.json">
+  <title>STUDIA — Учись умнее</title>
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #090B14; }
+    body { min-height: 100vh; min-height: 100dvh; }
+    #studia-loading { position: fixed; inset: 0; display: grid; place-items: center; background: #090B14; color: #fff; font: 600 15px system-ui, sans-serif; letter-spacing: .18em; }
+    #studia-loading span { padding: 18px 24px; border: 1px solid #35305c; border-radius: 18px; background: linear-gradient(135deg,#211b42,#14263a); box-shadow: 0 0 60px #8064ff22; }
+  </style>
+</head>
+<body>
+  <div id="studia-loading"><span>STUDIA</span></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('studia-loading');
+      if (splash) splash.remove();
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
