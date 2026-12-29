@@ -132,6 +132,13 @@ class _HomeScreenState extends State<HomeScreen> {
     await prefs.setString('studia.solver.history.v1', jsonEncode(next));
     if (mounted) setState(() => _history = next);
   }
+  void _selectTab(int index) {
+    setState(() {
+      if (index != _tab) { _filter = ''; _search.clear(); }
+      _tab = index;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 820;
@@ -147,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ])),
       ])),
       bottomNavigationBar: wide ? null : NavigationBar(
-        selectedIndex:_tab, onDestinationSelected:(i)=>setState(()=>_tab=i),
+        selectedIndex:_tab, onDestinationSelected:_selectTab,
         destinations:_nav.map((e)=>NavigationDestination(icon:Icon(e.$2),label:e.$1)).toList(),
       ),
     );
@@ -158,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Row(children:[Container(width:40,height:40,decoration:BoxDecoration(borderRadius:BorderRadius.circular(13),gradient:const LinearGradient(colors:[StudiaApp.violet,StudiaApp.cyan])),child:const Icon(Icons.school_rounded,color:Colors.white)),const SizedBox(width:11),const Text('STUDIA',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900,letterSpacing:2))]),
       const SizedBox(height:38),
       const Padding(padding:EdgeInsets.only(left:12,bottom:12),child:Text('УЧЕБНЫЕ ИНСТРУМЕНТЫ',style:TextStyle(fontSize:10,letterSpacing:1.2,color:Colors.white38,fontWeight:FontWeight.w700))),
-      ...List.generate(_nav.length,(i)=>Padding(padding:const EdgeInsets.only(bottom:6),child:ListTile(dense:true,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13)),selected:_tab==i,selectedTileColor:const Color(0xFF252044),leading:Icon(_nav[i].$2,color:_tab==i?StudiaApp.violet:Colors.white54,size:20),title:Text(_nav[i].$1,style:TextStyle(color:_tab==i?Colors.white:Colors.white70,fontWeight:_tab==i?FontWeight.w700:FontWeight.normal,fontSize:13)),onTap:()=>setState(()=>_tab=i)))),
+      ...List.generate(_nav.length,(i)=>Padding(padding:const EdgeInsets.only(bottom:6),child:ListTile(dense:true,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13)),selected:_tab==i,selectedTileColor:const Color(0xFF252044),leading:Icon(_nav[i].$2,color:_tab==i?StudiaApp.violet:Colors.white54,size:20),title:Text(_nav[i].$1,style:TextStyle(color:_tab==i?Colors.white:Colors.white70,fontWeight:_tab==i?FontWeight.w700:FontWeight.normal,fontSize:13)),onTap:()=>_selectTab(i)))),
       const Spacer(),
       Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:const Color(0xFF171B30),borderRadius:BorderRadius.circular(15),border:Border.all(color:const Color(0xFF292E49))),child:const Text('Один помощник для любых учебных задач.',style:TextStyle(fontSize:11,height:1.4,color:Colors.white60))),
       const SizedBox(height:14),const Text('STUDIA 0.4.0 · PREVIEW',style:TextStyle(color:Colors.white30,fontSize:9,letterSpacing:1)),
@@ -168,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Text(_nav[_tab].$1,style:const TextStyle(fontSize:25,fontWeight:FontWeight.w800,letterSpacing:-.5)),
       const SizedBox(height:4),const Text('Универсальный помощник в учёбе',style:TextStyle(color:Colors.white54,fontSize:12)),
     ])),
-    IconButton.filledTonal(tooltip:'Новая задача',onPressed:()=>setState(()=>_tab=0),icon:const Icon(Icons.add_rounded)),
+    IconButton.filledTonal(tooltip:'Новая задача',onPressed:()=>_selectTab(0),icon:const Icon(Icons.add_rounded)),
   ]));
   Widget _page(){switch(_tab){case 1:return _subjectsPage();case 2:return _libraryPage();case 3:return _historyPage();default:return _solverPage();}}
 
@@ -292,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
             leading:Container(width:32,height:32,decoration:BoxDecoration(color:color.withOpacity(.12),borderRadius:BorderRadius.circular(10)),child:Icon(Icons.menu_book_rounded,color:color,size:17)),
             title:Text(name,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:12)),
             subtitle:Text('${tasks.length} направлений · $topics',maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white54,fontSize:9,height:1.35)),
-            children:[Align(alignment:Alignment.centerLeft,child:Text('ВЫБЕРИ ТИП ЗАДАЧИ',style:TextStyle(color:color,fontSize:9,letterSpacing:1.3,fontWeight:FontWeight.w900))),const SizedBox(height:10),Wrap(spacing:7,runSpacing:7,children:tasks.map((task)=>ActionChip(backgroundColor:color.withOpacity(.09),side:BorderSide(color:color.withOpacity(.25)),avatar:Icon(Icons.arrow_outward_rounded,color:color,size:13),label:Text(task,style:const TextStyle(fontSize:10,color:Colors.white)),onPressed:(){setState((){_subject=name;_mode='Пошаговое решение';_question.text='Предмет: $name. Тип задания: $task. Помоги выполнить задачу пошагово, объясни ход решения и проверь результат.';_tab=0;});})).toList())],
+            children:[Align(alignment:Alignment.centerLeft,child:Text('ВЫБЕРИ ТИП ЗАДАЧИ',style:TextStyle(color:color,fontSize:9,letterSpacing:1.3,fontWeight:FontWeight.w900))),const SizedBox(height:10),Wrap(spacing:7,runSpacing:7,children:tasks.map((task)=>ActionChip(backgroundColor:color.withOpacity(.09),side:BorderSide(color:color.withOpacity(.25)),avatar:Icon(Icons.arrow_outward_rounded,color:color,size:13),label:Text(task,style:const TextStyle(fontSize:10,color:Colors.white)),onPressed:(){setState((){_subject=name;_mode='Пошаговое решение';_question.text='Предмет: $name. Тип задания: $task. Помоги выполнить задачу пошагово, объясни ход решения и проверь результат.';_filter='';_search.clear();_tab=0;});})).toList())],
           ))));
         }).toList(),
       ))));
