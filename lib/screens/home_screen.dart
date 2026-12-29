@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../studia_app.dart';
+import '../data/subject_catalog.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -142,10 +143,10 @@ class _HomeScreenState extends State<HomeScreen> {
     const SizedBox(height:14),
     LayoutBuilder(builder:(context,c)=>Wrap(spacing:12,runSpacing:12,children:[
       SizedBox(width:c.maxWidth>540?(c.maxWidth-12)/2:c.maxWidth,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        _label('ПРЕДМЕТ'),const SizedBox(height:7),DropdownButtonFormField<String>(value:_subject,items:['Автоопределение',..._subjects.map((s)=>s.$1)].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),onChanged:(v)=>setState(()=>_subject=v??_subject)),
+        _label('ПРЕДМЕТ'),const SizedBox(height:7),DropdownButtonFormField<String>(isExpanded:true,value:_subject,items:['Автоопределение',..._subjects.map((s)=>s.$1)].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),onChanged:(v)=>setState(()=>_subject=v??_subject)),
       ])),
       SizedBox(width:c.maxWidth>540?(c.maxWidth-12)/2:c.maxWidth,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        _label('ФОРМАТ ПОМОЩИ'),const SizedBox(height:7),DropdownButtonFormField<String>(value:_mode,items:['Пошаговое решение','Объяснить теорию','Проверить мой ответ','Помочь с кодом','Перевести или разобрать текст','Подготовить материал'].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),onChanged:(v)=>setState(()=>_mode=v??_mode)),
+        _label('ФОРМАТ ПОМОЩИ'),const SizedBox(height:7),DropdownButtonFormField<String>(isExpanded:true,value:_mode,items:['Пошаговое решение','Объяснить теорию','Проверить мой ответ','Помочь с кодом','Перевести или разобрать текст','Подготовить материал'].map((s)=>DropdownMenuItem(value:s,child:Text(s,overflow:TextOverflow.ellipsis))).toList(),onChanged:(v)=>setState(()=>_mode=v??_mode)),
       ])),
     ])),
     const SizedBox(height:16),
@@ -155,9 +156,53 @@ class _HomeScreenState extends State<HomeScreen> {
     Wrap(spacing:8,runSpacing:8,children:['Математика','Программирование','Физика','Электротехника','Английский','Компьютерные сети'].map((s)=>ActionChip(label:Text(s),onPressed:()=>setState(()=>_subject=s))).toList()),
   ]);
   Widget _subjectsPage()=>ListView(padding:const EdgeInsets.fromLTRB(20,8,20,28),children:[
-    const Text('Выбери дисциплину — или оставь автоопределение в решателе.',style:TextStyle(color:Colors.white54,fontSize:12)),
-    const SizedBox(height:16),
-    LayoutBuilder(builder:(context,c){final cols=c.maxWidth>760?3:(c.maxWidth>480?2:1);return GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:_subjects.length,gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:cols,crossAxisSpacing:12,mainAxisSpacing:12,childAspectRatio:cols==1?3.2:1.75),itemBuilder:(context,i){final s=_subjects[i];return Card(clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>_openSubject(s.$1),child:Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Icon(s.$3,color:s.$4,size:25),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(s.$1,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:14)),const SizedBox(height:4),Text(s.$2,style:const TextStyle(color:Colors.white54,fontSize:10),maxLines:2,overflow:TextOverflow.ellipsis)])]))));});}),
+    const Text('Полный каталог учебных дисциплин и типов задач. Выбери конкретную задачу, чтобы подготовить запрос решателю.',style:TextStyle(color:Colors.white54,fontSize:12,height:1.45)),
+    const SizedBox(height:14),
+    TextField(controller:_search,onChanged:(v)=>setState(()=>_filter=v.toLowerCase()),decoration:const InputDecoration(prefixIcon:Icon(Icons.search_rounded),hintText:'Найти предмет или тип задачи…')),
+    const SizedBox(height:12),
+    ...SubjectCatalog.groups.map((group){
+      final category=group['category'] as String;
+      final subjects=group['subjects'] as List<Map<String,Object>>;
+      final visible=subjects.where((subject){
+        final haystack='\u0024{subject['name']} \u0024{subject['topics']} \u0024{(subject['tasks'] as List<String>).join(' ')}'.toLowerCase();
+        return haystack.contains(_filter);
+      }).toList();
+      if(visible.isEmpty)return const SizedBox.shrink();
+      return Card(margin:const EdgeInsets.only(bottom:10),child:ExpansionTile(
+        initiallyExpanded:_filter.isNotEmpty,
+        title:Text(category,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:15)),
+        subtitle:Text('\u0024{visible.length} дисциплин',style:const TextStyle(color:Colors.white54,fontSize:11)),
+        children:visible.map((subject){
+          final name=subject['name'] as String;
+          final topics=subject['topics'] as String;
+          final tasks=subject['tasks'] as List<String>;
+          return ExpansionTile(
+            key:PageStorageKey<String>('subject-\u0024name'),
+            title:Text(name,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:13)),
+            subtitle:Text('\u0024{tasks.length} типов задач · \u0024topics',style:const TextStyle(color:Colors.white54,fontSize:10)),
+            childrenPadding:const EdgeInsets.fromLTRB(14,0,14,14),
+            children:[
+              Align(alignment:Alignment.centerLeft,child:Text('ВЫБЕРИ ТИП ЗАДАЧИ',style:TextStyle(color:StudiaApp.cyan,fontSize:9,letterSpacing:1.2,fontWeight:FontWeight.w800))),
+              const SizedBox(height:9),
+              Wrap(spacing:7,runSpacing:7,children:tasks.map((task)=>ActionChip(
+                label:Text(task,style:const TextStyle(fontSize:11)),
+                avatar:const Icon(Icons.auto_awesome_outlined,size:14),
+                onPressed:(){
+                  setState((){
+                    _subject=name;
+                    _mode=task;
+                    _question.text='Помоги выполнить задачу: \u0024task. Объясни решение пошагово, покажи ход рассуждений и проверь результат.';
+                    _tab=0;
+                  });
+                },
+              )).toList()),
+            ],
+          );
+        }).toList(),
+      ));
+    }),
+    const SizedBox(height:8),
+    const Text('Каталог охватывает основные школьные, колледжные и вузовские дисциплины. Новые предметы и типы задач можно добавлять в общий каталог без изменения логики решателя.',style:TextStyle(color:Colors.white38,fontSize:10,height:1.45)),
   ]);
   Widget _libraryPage()=>ListView(padding:const EdgeInsets.fromLTRB(20,8,20,28),children:[
     const Text('Короткие справочные материалы. Это стартовая подборка — её можно расширять.',style:TextStyle(color:Colors.white54,fontSize:12)),
