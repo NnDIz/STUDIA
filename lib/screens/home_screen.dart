@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/study_entry.dart';
 import '../services/study_repository.dart';
+import 'focus_screen.dart';
 import '../studia_app.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -25,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ('Решатель', Icons.functions_rounded),
     ('Планировщик', Icons.calendar_month_rounded),
     ('Заметки', Icons.sticky_note_2_rounded),
+    ('Фокус', Icons.center_focus_strong_rounded),
   ];
 
   static const _subjects = [
@@ -294,6 +296,8 @@ class _HomeScreenState extends State<HomeScreen> {
         return _plannerPage();
       case 4:
         return _notesPage();
+      case 5:
+        return const FocusScreen();
       default:
         return _overviewPage();
     }
