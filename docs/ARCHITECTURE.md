@@ -35,6 +35,7 @@ Implemented:
 - Subject catalogue with live search and subject detail sheets.
 - Planner with task creation, editing, completion and deletion.
 - Notes with creation, editing and deletion.
+- Focus timer with lifecycle-aware countdown, break presets, and persisted session history.
 - Local JSON persistence through a repository boundary; legacy 0.1.0 string lists are migrated on first read.
 - Overview dashboard with live task/note counts and active task preview.
 - Initial standalone C++20 core library with UTF-8 validation utility.
