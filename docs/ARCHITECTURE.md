@@ -35,7 +35,7 @@ Planner and focus-timer functionality is outside the core product scope.
 1. **Flutter client** — shared adaptive UI for all targets.
 2. **Domain layer** — solver request, subject, attachment, solution step, conversation and reference entry.
 3. **Local data** — SQLite target for durable history, favorites and offline library. Current preview uses SharedPreferences for a small local request-history store.
-4. **AI gateway** — provider-neutral service with model capability metadata, streaming responses, cancellation and safe error handling.
+4. **AI gateway** — Flutter client streams SSE from a Cloudflare Worker; Worker calls an OpenAI-compatible Chat Completions endpoint. Provider credentials remain in Worker secrets, never in the app bundle.
 5. **File pipeline** — validated upload, PDF text extraction and OCR/camera adapters. Files must be size/type checked before processing.
 6. **Native compute** — portable C++20 only for performance-sensitive deterministic algorithms, behind a narrow FFI boundary.
 7. **Sync service** — optional authenticated sync with conflict handling and offline-first behavior.
@@ -50,7 +50,7 @@ Planner and focus-timer functionality is outside the core product scope.
 - Version persistent schemas and provide migrations.
 - Keep core workflows usable on narrow phone screens and with keyboard navigation on desktop.
 
-## Current preview (0.3 direction)
+## Current preview (0.5 direction)
 
 Implemented:
 - Adaptive desktop/mobile navigation around the four product modules.
@@ -60,9 +60,18 @@ Implemented:
 - Local request history with repeat and delete actions.
 
 Not implemented:
-- AI provider/backend integration and streaming.
-- Actual solution rendering and follow-up conversation.
+- AI gateway client and Worker streaming transport are implemented; live generation still requires Worker deployment and server-side provider configuration.
+- Persistent multi-turn conversations and rich Markdown/math rendering.
 - Image upload, OCR, camera and PDF parsing.
 - Rich structured solution history and favorites.
 - SQLite migration, accounts and cloud sync.
 - Native signed installers and app-store packages.
+
+
+## AI request flow
+
+1. Flutter sends the question, selected subject and help mode to `/v1/solve`.
+2. The Worker validates request size and required fields, applies configured origin policy, and checks server-side provider configuration.
+3. The Worker sends a streaming chat-completion request using `OPENAI_API_KEY` and `STUDIA_MODEL` secrets/variables.
+4. Provider deltas are converted to a small STUDIA SSE protocol and rendered incrementally in the solver screen.
+5. Provider keys are never returned to the client. Before public launch, configure edge rate limits, usage budgets and authenticated sessions.
