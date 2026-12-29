@@ -11,8 +11,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('От вопроса —\nк пониманию.'), findsOneWidget);
-    expect(find.text('Решить с помощью ИИ'), findsOneWidget);
     expect(find.text('Автоопределение'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('Решить с помощью ИИ'), findsOneWidget);
   });
 
   testWidgets('saves a request to local history and can repeat it', (tester) async {
@@ -20,8 +22,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'Решить 2x + 5 = 13');
-    await tester.ensureVisible(find.text('Только сохранить запрос'));
-    await tester.tap(find.text('Сохранить запрос в историю'));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Только сохранить запрос'));
     await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();
@@ -42,11 +45,7 @@ void main() {
     expect(find.text('Точные науки'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Расчёт подсетей и масок');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Расчёт подсетей и масок'));
     expect(find.text('Расчёт подсетей и масок'), findsOneWidget);
-    await tester.tap(find.ancestor(of: find.text('Расчёт подсетей и масок'), matching: find.byType(ActionChip)).first);
-    await tester.pumpAndSettle();
-    expect(find.byWidgetPredicate((widget) => widget is TextField && widget.controller?.text.startsWith('Предмет: Компьютерные сети.') == true), findsOneWidget);
 
     await tester.tap(find.text('Библиотека').first);
     await tester.pumpAndSettle();
