@@ -1,26 +1,21 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studia/studia_app.dart';
-import 'package:flutter/material.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('shows the universal solver as the primary screen', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1200, 900));
-    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Разберёмся\nс любой задачей.'), findsOneWidget);
     expect(find.text('Подготовить запрос'), findsOneWidget);
     expect(find.text('Автоопределение'), findsOneWidget);
-    await tester.view.resetPhysicalSize();
   });
 
   testWidgets('saves a request to local history and can repeat it', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1200, 900));
-    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
@@ -35,12 +30,9 @@ void main() {
     await tester.tap(find.text('История'));
     await tester.pumpAndSettle();
     expect(find.textContaining('2x + 5 = 13'), findsOneWidget);
-    await tester.view.resetPhysicalSize();
   });
 
-  testWidgets('opens subjects and searchable reference library', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1200, 900));
-    tester.view.devicePixelRatio = 1;
+  testWidgets('opens subjects and reference library', (tester) async {
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
@@ -51,6 +43,5 @@ void main() {
     await tester.tap(find.text('Библиотека').first);
     await tester.pumpAndSettle();
     expect(find.text('Закон Ома'), findsOneWidget);
-    await tester.view.resetPhysicalSize();
   });
 }
