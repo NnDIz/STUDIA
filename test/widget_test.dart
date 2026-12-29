@@ -17,6 +17,7 @@ void main() {
     expect(find.text('Решить с помощью ИИ'), findsOneWidget);
     await tester.tap(find.text('Решить с помощью ИИ'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.textContaining('Сервер ИИ ещё не настроен'), 150, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('Сервер ИИ ещё не настроен'), findsOneWidget);
   });
 
