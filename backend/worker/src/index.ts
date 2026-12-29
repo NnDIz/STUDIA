@@ -14,7 +14,9 @@ const jsonHeaders = {
 };
 
 function json(data: unknown, status = 200, extra: HeadersInit = {}) {
-  return new Response(JSON.stringify(data), { status, headers: { ...jsonHeaders, ...extra } });
+  const headers = new Headers(jsonHeaders);
+  new Headers(extra).forEach((value, key) => headers.set(key, value));
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 function corsHeaders(request: Request, env: Env): Headers {
