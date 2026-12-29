@@ -1,61 +1,56 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studia/studia_app.dart';
+import 'package:flutter/material.dart';
 
 void main() {
-  setUp(() {
-    SharedPreferences.setMockInitialValues({});
-  });
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('renders the redesigned STUDIA workspace and subjects', (tester) async {
+  testWidgets('shows the universal solver as the primary screen', (tester) async {
+    await tester.view.setPhysicalSize(const Size(1200, 900));
+    await tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('ТВОЙ УЧЕБНЫЙ ЦЕНТР'), findsOneWidget);
-
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Предметы')));
-    await tester.pumpAndSettle();
-    expect(find.text('Твои направления'), findsOneWidget);
-
+    expect(find.text('Разберёмся\nс любой задачей.'), findsOneWidget);
+    expect(find.text('Подготовить запрос'), findsOneWidget);
+    expect(find.text('Автоопределение'), findsOneWidget);
+    await tester.view.resetPhysicalSize();
   });
 
-  testWidgets('solver clearly reports that AI integration is not connected', (tester) async {
+  testWidgets('saves a request to local history and can repeat it', (tester) async {
+    await tester.view.setPhysicalSize(const Size(1200, 900));
+    await tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Решатель').first);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Подключение ИИ и распознавания фото ещё в разработке.'), findsOneWidget);
-  });
-
-  testWidgets('creates and persists a planner task', (tester) async {
-    await tester.pumpWidget(const StudiaApp());
+    await tester.enterText(find.byType(TextField).first, 'Решить 2x + 5 = 13');
+    await tester.tap(find.text('Подготовить запрос'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Планировщик').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Добавить'));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField).last, 'Подготовить конспект');
-    await tester.tap(find.text('Сохранить'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Подготовить конспект'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('studia.tasks.v2'), contains('Подготовить конспект'));
+    expect(prefs.getString('studia.solver.history.v1'), contains('2x + 5 = 13'));
+    expect(find.textContaining('запрос сохранён'), findsOneWidget);
+
+    await tester.tap(find.text('История'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2x + 5 = 13'), findsOneWidget);
+    await tester.view.resetPhysicalSize();
   });
-  testWidgets('opens the focus timer and shows its default session', (tester) async {
+
+  testWidgets('opens subjects and searchable reference library', (tester) async {
+    await tester.view.setPhysicalSize(const Size(1200, 900));
+    await tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const StudiaApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Фокус').first);
+    await tester.tap(find.text('Предметы').first);
     await tester.pumpAndSettle();
+    expect(find.text('Компьютерные сети'), findsOneWidget);
 
-    expect(find.text('Время для главного'), findsOneWidget);
-    expect(find.text('25:00'), findsOneWidget);
-    expect(find.text('Начать'), findsOneWidget);
+    await tester.tap(find.text('Библиотека').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Закон Ома'), findsOneWidget);
+    await tester.view.resetPhysicalSize();
   });
-
 }
