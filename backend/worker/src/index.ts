@@ -3,6 +3,7 @@ export interface Env {
   OPENAI_BASE_URL?: string;
   STUDIA_MODEL?: string;
   ALLOWED_ORIGINS?: string;
+  STUDIA_RATE_LIMITER: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
 }
 
 type SolveRequest = { question?: unknown; subject?: unknown; mode?: unknown };
@@ -64,6 +65,12 @@ function errorMessage(payload: unknown): string {
 async function handleSolve(request: Request, env: Env, cors: Headers): Promise<Response> {
   if (!env.OPENAI_API_KEY) {
     return json({ error: "AI_NOT_CONFIGURED", message: "Серверный ключ ИИ ещё не настроен." }, 503, cors);
+  }
+
+  const clientIp = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const rate = await env.STUDIA_RATE_LIMITER.limit({ key: clientIp });
+  if (!rate.success) {
+    return json({ error: "RATE_LIMITED", message: "Слишком много запросов. Подожди минуту и попробуй снова." }, 429, cors);
   }
 
   const rawBody = await request.text();
