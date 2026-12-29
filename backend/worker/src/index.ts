@@ -1,7 +1,7 @@
 export interface Env {
   OPENAI_API_KEY: string;
   OPENAI_BASE_URL?: string;
-  STUDIA_MODEL?: string;
+  STUDIA_MODEL?: string;\n  STUDIA_VISION_MODEL?: string;
   ALLOWED_ORIGINS?: string;
   STUDIA_RATE_LIMITER: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
 }
@@ -184,7 +184,7 @@ export default {
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "studia-ai-gateway", configured: Boolean(env.OPENAI_API_KEY) }, 200, cors);
     }
-    if (url.pathname === "/v1/solve" && request.method === "POST") return handleSolve(request, env, cors);
+    if (url.pathname === "/v1/solve" && request.method === "POST") return handleSolve(request, env, cors);\n    if (url.pathname === "/v1/recognize-image" && request.method === "POST") return handleRecognizeImage(request, env, cors);
     return json({ error: "NOT_FOUND" }, 404, cors);
   },
 };
