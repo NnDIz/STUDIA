@@ -56,4 +56,24 @@ void main() {
     await tester.scrollUntilVisible(find.text('Закон Ома'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Закон Ома'), findsOneWidget);
   });
+
+  testWidgets('shows saved full solutions and opens their detail view', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'studia.solver.solutions.v1': '[{"id":"saved-1","question":"Решить 2x + 5 = 13","answer":"Шаг 1. Переносим 5.\\nШаг 2. x = 4","subject":"Математика","mode":"Пошаговое решение","createdAt":"2026-12-29T10:00:00.000"}]',
+    });
+    await tester.pumpWidget(const StudiaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Решения').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 сохранённых решений'), findsOneWidget);
+    expect(find.text('Решить 2x + 5 = 13'), findsOneWidget);
+    await tester.tap(find.text('Решить 2x + 5 = 13'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ПОЛНОЕ РЕШЕНИЕ'), findsOneWidget);
+    expect(find.textContaining('Шаг 1. Переносим 5.'), findsOneWidget);
+    expect(find.text('Копировать'), findsOneWidget);
+  });
 }
