@@ -47,4 +47,17 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('studia.tasks.v2'), contains('Подготовить конспект'));
   });
+  testWidgets('opens the focus timer and shows its default session', (tester) async {
+    await tester.pumpWidget(const StudiaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Фокус').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Время для главного'), findsOneWidget);
+    expect(find.text('25:00'), findsOneWidget);
+    expect(find.text('Начать'), findsOneWidget);
+    expect(find.text('Последние сессии'), findsOneWidget);
+  });
+
 }
