@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studia/models/saved_solution.dart';
@@ -43,19 +45,27 @@ void main() {
   });
 
   test('caps storage at 200 newest solutions', () async {
+    final initial = List.generate(200, (i) => {
+      'id': 'old-$i',
+      'question': 'Question $i',
+      'answer': 'Answer $i',
+      'subject': 'Math',
+      'mode': 'Step by step',
+      'createdAt': DateTime.utc(2026, 1, 1).add(Duration(minutes: i)).toIso8601String(),
+    });
+    SharedPreferences.setMockInitialValues({
+      SavedSolutionRepository.storageKey: jsonEncode(initial),
+    });
     final repository = SavedSolutionRepository();
-    for (var i = 0; i < 205; i++) {
-      await repository.save(SavedSolution(
-        id: i.toString(),
-        question: 'Question $i',
-        answer: 'Answer $i',
-        subject: 'Math',
-        mode: 'Step by step',
-        createdAt: DateTime.utc(2026, 1, 1).add(Duration(minutes: i)),
-      ));
-    }
+    await repository.save(SavedSolution.create(
+      question: 'Newest question',
+      answer: 'Newest answer',
+      subject: 'Math',
+      mode: 'Step by step',
+    ));
+
     final loaded = await repository.load();
     expect(loaded, hasLength(200));
-    expect(loaded.first.id, '204');
+    expect(loaded.first.question, 'Newest question');
   });
 }
