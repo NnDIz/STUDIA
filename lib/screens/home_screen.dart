@@ -183,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const SizedBox(height:12),
       const Text('От вопроса —\nк пониманию.',style:TextStyle(fontSize:29,height:1.12,fontWeight:FontWeight.w900,letterSpacing:-.7)),
       const SizedBox(height:10),
-      const Text('Сформулируй задачу, выбери формат помощи и сохрани запрос. Подключение ИИ — следующий этап разработки.',style:TextStyle(color:Colors.white70,height:1.5,fontSize:13)),
+      const Text('Сформулируй задачу, выбери формат помощи и получи объяснение с проверяемыми шагами.',style:TextStyle(color:Colors.white70,height:1.5,fontSize:13)),
     ])),
     const SizedBox(height:22),
     Row(children:[Expanded(child:_label('ТВОЁ ЗАДАНИЕ')),Text('${_question.text.length}/10000',style:const TextStyle(color:Colors.white38,fontSize:10))]),
@@ -216,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ])),
     const SizedBox(height:18),
     Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:const Color(0xFF14192A),borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFF292F49))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Row(children:[const Icon(Icons.account_tree_outlined,color:StudiaApp.cyan,size:17),const SizedBox(width:8),const Text('СТРУКТУРА БУДУЩЕГО РЕШЕНИЯ',style:TextStyle(fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.0))]),
+      Row(children:[const Icon(Icons.account_tree_outlined,color:StudiaApp.cyan,size:17),const SizedBox(width:8),const Text('ПЛАН ОТВЕТА STUDIA',style:TextStyle(fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.0))]),
       const SizedBox(height:12),
       _workflowStep('01','Условие и исходные данные'),
       _workflowStep('02','Метод, понятия и формулы'),
