@@ -2,23 +2,32 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:studia/services/ai_solver_service.dart';
+
+class SseTestClient extends http.BaseClient {
+  final String payload;
+  http.Request? captured;
+
+  SseTestClient(this.payload);
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    captured = request as http.Request;
+    return http.StreamedResponse(
+      Stream<List<int>>.value(utf8.encode(payload)),
+      200,
+      headers: {'content-type': 'text/event-stream'},
+    );
+  }
+}
 
 void main() {
   test('streams text deltas from the gateway SSE response', () async {
-    late http.Request captured;
-    final client = MockClient((request) async {
-      captured = request;
-      const body = 'event: delta\ndata: {"type":"delta","text":"Привет"}\n\n'
-          'event: delta\ndata: {"type":"delta","text":" STUDIA"}\n\n'
-          'event: done\ndata: {"type":"done"}\n\n';
-      return http.StreamedResponse(
-        Stream.value(utf8.encode(body)),
-        200,
-        headers: {'content-type': 'text/event-stream'},
-      );
-    });
+    final client = SseTestClient(
+      'event: delta\ndata: {"type":"delta","text":"Привет"}\n\n'
+      'event: delta\ndata: {"type":"delta","text":" STUDIA"}\n\n'
+      'event: done\ndata: {"type":"done"}\n\n',
+    );
     final service = AiSolverService(
       client: client,
       baseUrlOverride: 'https://gateway.example/',
@@ -31,8 +40,8 @@ void main() {
     ).toList();
 
     expect(chunks.join(), 'Привет STUDIA');
-    expect(captured.url.toString(), 'https://gateway.example/v1/solve');
-    expect(captured.body, contains('Объясни закон Ома'));
+    expect(client.captured!.url.toString(), 'https://gateway.example/v1/solve');
+    expect(client.captured!.body, contains('Объясни закон Ома'));
     service.dispose();
   });
 
