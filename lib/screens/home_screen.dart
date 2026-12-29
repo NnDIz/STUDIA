@@ -71,28 +71,34 @@ class _HomeScreenState extends State<HomeScreen> {
     controller.dispose();
     if (value == null || value.isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      if (note) {
-        _notes = [..._notes, value];
-        prefs.setStringList('notes', _notes);
-      } else {
-        _tasks = [..._tasks, value];
-        prefs.setStringList('tasks', _tasks);
-      }
-    });
+    if (!mounted) return;
+    if (note) {
+      final updated = [..._notes, value];
+      await prefs.setStringList('notes', updated);
+      if (!mounted) return;
+      setState(() => _notes = updated);
+    } else {
+      final updated = [..._tasks, value];
+      await prefs.setStringList('tasks', updated);
+      if (!mounted) return;
+      setState(() => _tasks = updated);
+    }
   }
 
   Future<void> _removeEntry({required bool note, required int index}) async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      if (note) {
-        _notes.removeAt(index);
-        prefs.setStringList('notes', _notes);
-      } else {
-        _tasks.removeAt(index);
-        prefs.setStringList('tasks', _tasks);
-      }
-    });
+    if (!mounted) return;
+    if (note) {
+      final updated = [..._notes]..removeAt(index);
+      await prefs.setStringList('notes', updated);
+      if (!mounted) return;
+      setState(() => _notes = updated);
+    } else {
+      final updated = [..._tasks]..removeAt(index);
+      await prefs.setStringList('tasks', updated);
+      if (!mounted) return;
+      setState(() => _tasks = updated);
+    }
   }
 
   @override
@@ -175,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 3),
           const Text('Твоё пространство для учёбы и открытий', style: TextStyle(color: Colors.white54, fontSize: 12)),
         ])),
-        IconButton(onPressed: () => setState(() => _selected = 4), icon: const Icon(Icons.search_rounded)),
+        IconButton(onPressed: () => _addEntry(note: true), tooltip: 'Новая заметка', icon: const Icon(Icons.add_rounded)),
         const CircleAvatar(radius: 17, backgroundColor: Color(0xFF282342), child: Icon(Icons.person_outline_rounded, size: 19)),
       ],
     ),
