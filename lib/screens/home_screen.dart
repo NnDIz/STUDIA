@@ -56,7 +56,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadHistory() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('studia.solver.history.v1');
-    final List<dynamic> decoded;\n    try { decoded = raw == null ? <dynamic>[] : (jsonDecode(raw) as List<dynamic>); } catch (_) { decoded = <dynamic>[]; }
+    final List<dynamic> decoded;
+    try { decoded = raw == null ? <dynamic>[] : (jsonDecode(raw) as List<dynamic>); } catch (_) { decoded = <dynamic>[]; }
     if (!mounted) return;
     setState(() {
       _history = decoded.whereType<Map>().map((e) => e.map((k,v)=>MapEntry(k.toString(),v.toString()))).toList();
