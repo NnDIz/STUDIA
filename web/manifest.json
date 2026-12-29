@@ -1,0 +1,21 @@
+{
+  "name": "STUDIA — Учись умнее",
+  "short_name": "STUDIA",
+  "description": "Учебное пространство: предметы, задачи, заметки и подготовка к экзаменам.",
+  "start_url": "/STUDIA/",
+  "scope": "/STUDIA/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090B14",
+  "theme_color": "#090B14",
+  "lang": "ru",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "icons/studia.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
