@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import '../services/ai_solver_service.dart';
 import '../studia_app.dart';
 import '../data/subject_catalog.dart';
 
@@ -13,6 +14,10 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
   final _question = TextEditingController();
+  final _aiService = AiSolverService();
+  String _answer = '';
+  String? _solveError;
+  bool _solving = false;
   final _search = TextEditingController();
   String _subject = 'Автоопределение';
   String _mode = 'Пошаговое решение';
@@ -52,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() { super.initState(); _loadHistory(); }
   @override
-  void dispose() { _question.dispose(); _search.dispose(); super.dispose(); }
+  void dispose() { _question.dispose(); _search.dispose(); _aiService.dispose(); super.dispose(); }
 
   Future<void> _loadHistory() async {
     final prefs = await SharedPreferences.getInstance();
@@ -65,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _loading = false;
     });
   }
-  Future<void> _submit() async {
+  Future<void> _persistRequest() async {
     final value = _question.text.trim();
     if (value.isEmpty) return;
     final record = <String,String>{
@@ -75,12 +80,52 @@ class _HomeScreenState extends State<HomeScreen> {
     final next = [record, ..._history].take(100).toList();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('studia.solver.history.v1', jsonEncode(next));
+    if (mounted) setState(() => _history = next);
+  }
+
+  Future<void> _submit() async {
+    if (_question.text.trim().isEmpty) return;
+    await _persistRequest();
     if (!mounted) return;
-    setState(() => _history = next);
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Запрос сохранён. Подключение ИИ-решателя ещё не настроено.'),
+      content: Text('Запрос сохранён в истории.'),
     ));
   }
+
+  Future<void> _solve() async {
+    if (_question.text.trim().isEmpty || _solving) return;
+    if (!_aiService.isConfigured) {
+      setState(() => _solveError = 'AI_ENDPOINT_NOT_CONFIGURED');
+      return;
+    }
+    await _persistRequest();
+    if (!mounted) return;
+    setState(() { _solving = true; _answer = ''; _solveError = null; });
+    try {
+      await for (final chunk in _aiService.solve(
+        question: _question.text.trim(),
+        subject: _subject,
+        mode: _mode,
+      )) {
+        if (!mounted) return;
+        setState(() => _answer += chunk);
+      }
+      if (mounted && _answer.trim().isEmpty) {
+        setState(() => _solveError = 'Модель не вернула текстовый ответ. Попробуй ещё раз.');
+      }
+    } catch (error) {
+      if (!mounted) return;
+      final message = error.toString();
+      setState(() {
+        _solveError = message.contains('AI_ENDPOINT_NOT_CONFIGURED')
+            ? 'Сервер ИИ ещё не подключён. После настройки адреса шлюза здесь появятся настоящие решения.'
+            : message;
+      });
+    } finally {
+      if (mounted) setState(() => _solving = false);
+    }
+  }
+
   Future<void> _deleteRecord(int index) async {
     final next = [..._history]..removeAt(index);
     final prefs = await SharedPreferences.getInstance();
@@ -180,12 +225,21 @@ class _HomeScreenState extends State<HomeScreen> {
     ])),
     const SizedBox(height:16),
     SizedBox(height:52,child:FilledButton.icon(
-      onPressed:_question.text.trim().isEmpty?null:_submit,
-      icon:const Icon(Icons.bookmark_add_outlined),
-      label:const Text('Сохранить запрос в историю'),
+      onPressed:_question.text.trim().isEmpty||_solving?null:_solve,
+      icon:_solving?const SizedBox(width:17,height:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.auto_awesome_rounded),
+      label:Text(_solving?'Решаю задачу…':'Решить с помощью ИИ'),
     )),
-    const SizedBox(height:10),
-    const Text('Важно: сейчас STUDIA сохраняет задание и его параметры на устройстве. Она ещё не генерирует решение. Не выдаём шаблон за ответ ИИ.',style:TextStyle(color:Colors.white38,fontSize:11,height:1.45)),
+    Align(alignment:Alignment.center,child:TextButton.icon(
+      onPressed:_question.text.trim().isEmpty||_solving?null:_submit,
+      icon:const Icon(Icons.bookmark_add_outlined,size:16),
+      label:const Text('Только сохранить запрос'),
+    )),
+    if(_solveError!=null)Container(margin:const EdgeInsets.only(top:8),padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:const Color(0xFF35202A),borderRadius:BorderRadius.circular(13),border:Border.all(color:const Color(0xFF754052))),child:Text(_solveError!.contains('AI_ENDPOINT_NOT_CONFIGURED')?'Сервер ИИ ещё не настроен. Подключи Worker и укажи STUDIA_API_BASE_URL при сборке.':_solveError!,style:const TextStyle(color:Color(0xFFFFB8C5),fontSize:11,height:1.45))),
+    if(_answer.isNotEmpty||_solving)Container(margin:const EdgeInsets.only(top:12),padding:const EdgeInsets.all(17),decoration:BoxDecoration(color:const Color(0xFF14192A),borderRadius:BorderRadius.circular(17),border:Border.all(color:const Color(0xFF3B4165))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Row(children:[const Icon(Icons.auto_awesome_rounded,color:StudiaApp.cyan,size:17),const SizedBox(width:8),const Expanded(child:Text('ОТВЕТ STUDIA',style:TextStyle(fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1.2))),if(_solving)const Text('ГЕНЕРАЦИЯ',style:TextStyle(color:StudiaApp.cyan,fontSize:9,letterSpacing:1))]),
+      const SizedBox(height:12),
+      SelectableText(_answer.isEmpty?'Подготавливаю ответ…':_answer,style:const TextStyle(color:Colors.white70,fontSize:13,height:1.55)),
+    ])),
     const SizedBox(height:24),_label('БЫСТРЫЙ ВЫБОР ПРЕДМЕТА'),const SizedBox(height:10),
     Wrap(spacing:8,runSpacing:8,children:['Математика','Программирование','Физика','Электротехника','Английский','Компьютерные сети'].map((subject)=>ChoiceChip(
       label:Text(subject),selected:_subject==subject,onSelected:(_)=>setState(()=>_subject=subject),
