@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../services/ai_solver_service.dart';
+import '../services/saved_solution_repository.dart';
+import '../models/saved_solution.dart';
 import '../studia_app.dart';
 import '../data/subject_catalog.dart';
 
@@ -15,6 +18,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
   final _question = TextEditingController();
   final _aiService = AiSolverService();
+  final _solutionRepository = SavedSolutionRepository();
   String _answer = '';
   String? _solveError;
   bool _solving = false;
@@ -23,6 +27,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String _mode = 'Пошаговое решение';
   String _filter = '';
   List<Map<String, String>> _history = [];
+  List<SavedSolution> _savedSolutions = [];
+  bool _currentSolutionSaved = false;
   bool _loading = true;
 
   static const _nav = [
@@ -30,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ('Предметы', Icons.grid_view_rounded),
     ('Библиотека', Icons.menu_book_rounded),
     ('История', Icons.history_rounded),
+    ('Решения', Icons.bookmark_rounded),
   ];
   static const _subjects = [
     ('Математика','Алгебра, геометрия, анализ',Icons.functions_rounded,Color(0xFF9B83FF)),
@@ -63,10 +70,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('studia.solver.history.v1');
     var decoded = <dynamic>[];
-    try { if (raw != null) decoded = jsonDecode(raw) as List<dynamic>; } catch (_) { decoded = <dynamic>[]; }
+    try {
+      if (raw != null) decoded = jsonDecode(raw) as List<dynamic>;
+    } catch (_) {
+      decoded = <dynamic>[];
+    }
+    final solutions = await _solutionRepository.load();
     if (!mounted) return;
     setState(() {
-      _history = decoded.whereType<Map>().map((e) => e.map((k,v)=>MapEntry(k.toString(),v.toString()))).toList();
+      _history = decoded.whereType<Map>()
+          .map((e) => e.map((k, v) => MapEntry(k.toString(), v.toString())))
+          .toList();
+      _savedSolutions = solutions;
       _loading = false;
     });
   }
@@ -100,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     await _persistRequest();
     if (!mounted) return;
-    setState(() { _solving = true; _answer = ''; _solveError = null; });
+    setState(() { _solving = true; _answer = ''; _solveError = null; _currentSolutionSaved = false; });
     try {
       await for (final chunk in _aiService.solve(
         question: _question.text.trim(),
@@ -131,6 +146,62 @@ class _HomeScreenState extends State<HomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('studia.solver.history.v1', jsonEncode(next));
     if (mounted) setState(() => _history = next);
+  }
+  Future<void> _saveCurrentSolution() async {
+    if (_question.text.trim().isEmpty || _answer.trim().isEmpty || _solving || _currentSolutionSaved) return;
+    final solution = SavedSolution.create(
+      question: _question.text.trim(), answer: _answer.trim(),
+      subject: _subject, mode: _mode,
+    );
+    final next = await _solutionRepository.save(solution);
+    if (!mounted) return;
+    setState(() { _savedSolutions = next; _currentSolutionSaved = true; });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Полное решение сохранено в разделе «Решения».')),
+    );
+  }
+
+  Future<void> _deleteSolution(String id) async {
+    final next = await _solutionRepository.delete(id);
+    if (mounted) setState(() => _savedSolutions = next);
+  }
+
+  Future<void> _openSolution(SavedSolution solution) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(solution.subject, style: const TextStyle(fontWeight: FontWeight.w800)),
+        content: SizedBox(
+          width: 720,
+          child: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(solution.mode, style: const TextStyle(color: StudiaApp.cyan, fontSize: 11)),
+              const SizedBox(height: 14),
+              const Text('УСЛОВИЕ', style: TextStyle(fontSize: 10, letterSpacing: 1.2, color: Colors.white54, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              SelectableText(solution.question, style: const TextStyle(height: 1.5)),
+              const SizedBox(height: 18),
+              const Text('ПОЛНОЕ РЕШЕНИЕ', style: TextStyle(fontSize: 10, letterSpacing: 1.2, color: StudiaApp.cyan, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 7),
+              SelectableText(solution.answer, style: const TextStyle(color: Colors.white70, height: 1.6, fontSize: 13)),
+              const SizedBox(height: 14),
+              Text('Сохранено: ${solution.createdAt.toLocal().toString().substring(0, 16)}',
+                style: const TextStyle(color: Colors.white38, fontSize: 10)),
+            ]),
+          ),
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: '${solution.question}\\n\\n${solution.answer}'));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Решение скопировано.')));
+            },
+            icon: const Icon(Icons.copy_rounded), label: const Text('Копировать'),
+          ),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть')),
+        ],
+      ),
+    );
   }
   void _selectTab(int index) {
     setState(() {
@@ -177,7 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ])),
     IconButton.filledTonal(tooltip:'Новая задача',onPressed:()=>_selectTab(0),icon:const Icon(Icons.add_rounded)),
   ]));
-  Widget _page(){switch(_tab){case 1:return _subjectsPage();case 2:return _libraryPage();case 3:return _historyPage();default:return _solverPage();}}
+  Widget _page(){switch(_tab){case 1:return _subjectsPage();case 2:return _libraryPage();case 3:return _historyPage();case 4:return _solutionsPage();default:return _solverPage();}}
 
   Widget _solverPage()=>ListView(padding:const EdgeInsets.fromLTRB(20,8,20,30),children:[
     Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(
@@ -243,7 +314,16 @@ class _HomeScreenState extends State<HomeScreen> {
     )),
     if(_solveError!=null)Container(margin:const EdgeInsets.only(top:8),padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:const Color(0xFF35202A),borderRadius:BorderRadius.circular(13),border:Border.all(color:const Color(0xFF754052))),child:Text(_solveError!.contains('AI_ENDPOINT_NOT_CONFIGURED')?'Сервер ИИ ещё не настроен. Подключи Worker и укажи STUDIA_API_BASE_URL при сборке.':_solveError!,style:const TextStyle(color:Color(0xFFFFB8C5),fontSize:11,height:1.45))),
     if(_answer.isNotEmpty||_solving)Container(margin:const EdgeInsets.only(top:12),padding:const EdgeInsets.all(17),decoration:BoxDecoration(color:const Color(0xFF14192A),borderRadius:BorderRadius.circular(17),border:Border.all(color:const Color(0xFF3B4165))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Row(children:[const Icon(Icons.auto_awesome_rounded,color:StudiaApp.cyan,size:17),const SizedBox(width:8),const Expanded(child:Text('ОТВЕТ STUDIA',style:TextStyle(fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1.2))),if(_solving)const Text('ГЕНЕРАЦИЯ',style:TextStyle(color:StudiaApp.cyan,fontSize:9,letterSpacing:1))]),
+      Row(children:[
+        const Icon(Icons.auto_awesome_rounded,color:StudiaApp.cyan,size:17),const SizedBox(width:8),
+        const Expanded(child:Text('ОТВЕТ STUDIA',style:TextStyle(fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1.2))),
+        if(_solving)const Text('ГЕНЕРАЦИЯ',style:TextStyle(color:StudiaApp.cyan,fontSize:9,letterSpacing:1)),
+        if(!_solving && _answer.trim().isNotEmpty) IconButton(
+          tooltip:_currentSolutionSaved?'Уже сохранено':'Сохранить полное решение',
+          onPressed:_currentSolutionSaved?null:_saveCurrentSolution,
+          icon:Icon(_currentSolutionSaved?Icons.bookmark_added_rounded:Icons.bookmark_add_outlined,color:_currentSolutionSaved?StudiaApp.cyan:null),
+        ),
+      ]),
       const SizedBox(height:12),
       SelectableText(_answer.isEmpty?'Подготавливаю ответ…':_answer,style:const TextStyle(color:Colors.white70,fontSize:13,height:1.55)),
     ])),
@@ -324,5 +404,98 @@ class _HomeScreenState extends State<HomeScreen> {
       const SizedBox(height:8),Align(alignment:Alignment.centerRight,child:TextButton(onPressed:(){_question.text=item['question']??'';setState(()=>_tab=0);},child:const Text('Повторить запрос'))),
     ])));}),
   ]);
+  Widget _solutionsPage() {
+    final query = _filter.toLowerCase();
+    final visible = _savedSolutions.where((item) =>
+      '${item.subject} ${item.mode} ${item.question} ${item.answer}'.toLowerCase().contains(query)
+    ).toList();
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(colors: [Color(0xFF29204F), Color(0xFF172B40)]),
+          border: Border.all(color: const Color(0xFF49416F)),
+        ),
+        child: Row(children: [
+          const Icon(Icons.bookmark_added_rounded, color: StudiaApp.cyan, size: 28),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('ТВОЯ БАЗА РЕШЕНИЙ', style: TextStyle(fontSize: 10, letterSpacing: 1.4, color: StudiaApp.cyan, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text('${_savedSolutions.length} сохранённых решений', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          ])),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      TextField(
+        controller: _search,
+        onChanged: (value) => setState(() => _filter = value.toLowerCase().trim()),
+        decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.search_rounded),
+          hintText: 'Поиск по условию, предмету или решению…',
+          suffixIcon: _filter.isEmpty ? null : IconButton(
+            onPressed: () { _search.clear(); setState(() => _filter = ''); },
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      if (visible.isEmpty)
+        Card(child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(children: [
+            const Icon(Icons.bookmark_border_rounded, size: 34, color: Colors.white38),
+            const SizedBox(height: 10),
+            Text(_savedSolutions.isEmpty ? 'Сохранённых решений пока нет' : 'Ничего не найдено',
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 5),
+            Text(_savedSolutions.isEmpty
+              ? 'После получения ответа нажми на значок закладки. Полное условие и решение останутся здесь.'
+              : 'Измени поисковый запрос.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white54, fontSize: 11, height: 1.45)),
+          ]),
+        ))
+      else
+        ...visible.map((solution) => Card(
+          margin: const EdgeInsets.only(bottom: 9),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => _openSolution(solution),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text('${solution.subject} · ${solution.mode}',
+                    style: const TextStyle(color: StudiaApp.cyan, fontSize: 10, fontWeight: FontWeight.w700))),
+                  IconButton(
+                    tooltip: 'Удалить решение',
+                    onPressed: () => _deleteSolution(solution.id),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  ),
+                ]),
+                Text(solution.question, maxLines: 3, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 7),
+                Text(solution.answer, maxLines: 3, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white60, fontSize: 11, height: 1.45)),
+                const SizedBox(height: 8),
+                Row(children: [
+                  const Icon(Icons.schedule_rounded, size: 13, color: Colors.white38),
+                  const SizedBox(width: 5),
+                  Expanded(child: Text(solution.createdAt.toLocal().toString().substring(0, 16),
+                    style: const TextStyle(color: Colors.white38, fontSize: 10))),
+                  const Text('Открыть', style: TextStyle(color: StudiaApp.cyan, fontSize: 11, fontWeight: FontWeight.w700)),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.arrow_forward_rounded, color: StudiaApp.cyan, size: 14),
+                ]),
+              ]),
+            ),
+          ),
+        )),
+    ]);
+  }
+
   Widget _label(String text)=>Text(text,style:const TextStyle(color:Colors.white54,fontSize:10,letterSpacing:1.4,fontWeight:FontWeight.w800));
 }
