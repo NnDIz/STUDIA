@@ -775,8 +775,8 @@ class LogarithmEngine {
 
 class ExponentialEngine {
   static SubjectEngineResult calculate({required double base, required double exponent}) {
-    if (![base, exponent].every((v) => v.isFinite) || base < 0 || (base == 0 && exponent <= 0)) {
-      throw ArgumentError('Для вещественного результата основание должно быть неотрицательным; 0 в нулевой или отрицательной степени не определён.');
+    if (![base, exponent].every((v) => v.isFinite) || (base < 0 && exponent != exponent.roundToDouble()) || (base == 0 && exponent <= 0)) {
+      throw ArgumentError('Отрицательное основание допустимо только с целым показателем; 0 в нулевой или отрицательной степени не определён.');
     }
     final result = math.pow(base, exponent).toDouble();
     if (!result.isFinite) throw ArgumentError('Результат не является конечным числом.');
