@@ -46,4 +46,26 @@ void main() {
       expect(() => Ipv4SubnetEngine.calculate('192.168.1.1/33'), throwsArgumentError);
     });
   });
+  group('Advanced mathematics engines', () {
+    test('solves quadratic equation with two roots', () {
+      expect(QuadraticEquationEngine.solve(1, -3, 2).answer, 'x₁ = 1; x₂ = 2');
+    });
+    test('handles repeated and non-real roots', () {
+      expect(QuadraticEquationEngine.solve(1, 2, 1).answer, 'x = -1');
+      expect(QuadraticEquationEngine.solve(1, 0, 1).answer, 'Действительных корней нет.');
+    });
+    test('solves a 2x2 system using Cramer rule', () {
+      expect(LinearSystem2x2Engine.solve(2, 1, 5, 1, -1, 1).answer, 'x = 2; y = 1');
+    });
+    test('detects an inconsistent system', () {
+      expect(LinearSystem2x2Engine.solve(1, 1, 2, 2, 2, 5).answer, contains('решений нет'));
+    });
+    test('calculates polynomial derivative', () {
+      expect(PolynomialEngine.derivative([1, 2, 3]).answer, 'f′(x) = 6x^1 + 2x');
+    });
+    test('calculates polynomial antiderivative', () {
+      expect(PolynomialEngine.integral([2, 2]).answer, 'F(x) = 1x^2 + 2x + C');
+    });
+  });
+
 }
