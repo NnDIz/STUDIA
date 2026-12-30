@@ -139,3 +139,14 @@ The local subject toolkit now includes:
 - Boolean truth tables for expressions with up to four variables, including NOT (!), AND (&), XOR (^) and OR (|), with parentheses and operator precedence.
 
 These tools return formulas, calculation steps and results locally. The truth-table parser validates expressions instead of silently accepting malformed input. Unit tests cover normal calculations and invalid inputs.
+
+
+### Hardware architecture and electrical circuits (1.6.0)
+
+The practical solver includes additional deterministic tools:
+- Cache address decomposition into tag, set index and byte offset for configurable cache size, line size and associativity.
+- Equivalent capacitance for series and parallel capacitor networks.
+- Stored energy of a capacitor.
+- RC time constant, including the common 5τ settling approximation.
+
+Capacitance inputs in the UI are expressed in microfarads; internal calculations use farads. Cache geometry and address-width constraints are validated before producing a result. Unit tests cover normal and invalid cases.
