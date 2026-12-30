@@ -18,15 +18,22 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   final _i = TextEditingController(text: '2');
   final _r = TextEditingController();
   final _cidr = TextEditingController(text: '192.168.1.10/24');
+  final _a2 = TextEditingController(text: '1');
+  final _b2 = TextEditingController(text: '-1');
+  final _c2 = TextEditingController(text: '1');
+  final _poly = TextEditingController(text: '1, 2, 3');
   SubjectEngineResult? _result;
   String? _error;
 
   bool get _math => _tool.startsWith('Математика');
   bool get _ohm => _tool.startsWith('Электротехника');
+  bool get _quadratic => _tool.startsWith('Математика · квадратное');
+  bool get _system => _tool.startsWith('Математика · система');
+  bool get _polynomial => _tool.startsWith('Математика · производная') || _tool.startsWith('Математика · интеграл');
   @override
   void dispose() {
     _a.dispose(); _b.dispose(); _c.dispose();
-    _u.dispose(); _i.dispose(); _r.dispose(); _cidr.dispose();
+    _u.dispose(); _i.dispose(); _r.dispose(); _cidr.dispose(); _a2.dispose(); _b2.dispose(); _c2.dispose(); _poly.dispose();
     super.dispose();
   }
 
@@ -41,6 +48,15 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
       late final SubjectEngineResult result;
       if (_math) {
         result = LinearEquationEngine.solve(_number(_a, 'a'), _number(_b, 'b'), _number(_c, 'c'));
+      } else if (_quadratic) {
+        result = QuadraticEquationEngine.solve(_number(_a, 'a'), _number(_b, 'b'), _number(_c, 'c'));
+      } else if (_system) {
+        result = LinearSystem2x2Engine.solve(_number(_a, 'a₁'), _number(_b, 'b₁'), _number(_c, 'c₁'), _number(_a2, 'a₂'), _number(_b2, 'b₂'), _number(_c2, 'c₂'));
+      } else if (_polynomial) {
+        final coefficients = _poly.text.split(',').map((part) => double.tryParse(part.trim().replaceAll(',', '.'))).toList();
+        if (coefficients.isEmpty || coefficients.any((v) => v == null || !v.isFinite)) throw ArgumentError('Введи коэффициенты через запятую, например 1, 2, 3.');
+        final values = coefficients.cast<double>();
+        result = _tool.startsWith('Математика · производная') ? PolynomialEngine.derivative(values) : PolynomialEngine.integral(values);
       } else if (_ohm) {
         result = OhmsLawEngine.calculate(
           voltage: _u.text.trim().isEmpty ? null : _number(_u, 'U'),
@@ -84,7 +100,11 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
             initialValue: _tool,
             decoration: const InputDecoration(labelText: 'Инструмент'),
             items: const [
-              DropdownMenuItem(value: 'Математика · линейное уравнение', child: Text('Математика · ax + b = c')),
+              DropdownMenuItem(value: 'Математика · линейное уравнение', child: Text('Математика · линейное уравнение')),
+              DropdownMenuItem(value: 'Математика · квадратное уравнение', child: Text('Математика · квадратное уравнение')),
+              DropdownMenuItem(value: 'Математика · система уравнений', child: Text('Математика · система 2×2')),
+              DropdownMenuItem(value: 'Математика · производная многочлена', child: Text('Математика · производная')),
+              DropdownMenuItem(value: 'Математика · интеграл многочлена', child: Text('Математика · первообразная')),
               DropdownMenuItem(value: 'Электротехника · закон Ома', child: Text('Электротехника · закон Ома')),
               DropdownMenuItem(value: 'Сети · IPv4-подсеть', child: Text('Сети · IPv4-подсеть')),
             ],
@@ -101,6 +121,20 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               const SizedBox(width: 8),
               Expanded(child: _field(_c, 'c')),
             ]),
+          ] else if (_quadratic) ...[
+            const Text('Решаем ax² + bx + c = 0', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'a')), const SizedBox(width: 8), Expanded(child: _field(_b, 'b')), const SizedBox(width: 8), Expanded(child: _field(_c, 'c'))]),
+          ] else if (_system) ...[
+            const Text('Система: a₁x + b₁y = c₁; a₂x + b₂y = c₂', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'a₁')), const SizedBox(width: 6), Expanded(child: _field(_b, 'b₁')), const SizedBox(width: 6), Expanded(child: _field(_c, 'c₁'))]),
+            const SizedBox(height: 8),
+            Row(children: [Expanded(child: _field(_a2, 'a₂')), const SizedBox(width: 6), Expanded(child: _field(_b2, 'b₂')), const SizedBox(width: 6), Expanded(child: _field(_c2, 'c₂'))]),
+          ] else if (_polynomial) ...[
+            const Text('Коэффициенты от свободного члена к старшей степени', style: TextStyle(color: Colors.white70, fontSize: 12)),
+            const SizedBox(height: 10),
+            _field(_poly, 'Например: 1, 2, 3', numeric: false),
           ] else if (_ohm) ...[
             const Text('Заполни ровно две известные величины. Третья будет рассчитана.', style: TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 10),
