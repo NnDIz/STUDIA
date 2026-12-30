@@ -129,3 +129,13 @@ The local chemistry toolkit includes a molar-mass calculator with formula parsin
 ### Expanded college subject catalogue (1.2)
 
 The subject catalogue now includes dedicated entries for the user's college-style curriculum: Elements of Higher Mathematics, Fundamentals of Electrical Engineering, Information Technology, Hardware Architecture, Operating Systems and Environments, Engineering Computer Graphics, Professional Foreign Language, and Physical Education. Each entry contains topic areas and task types so it can be selected directly from the solver and searched in the Subjects workspace. Existing broad subjects remain available alongside these course-specific entries.
+
+
+### Mathematics and logic tools (1.5.0)
+
+The local subject toolkit now includes:
+- Trigonometric sine, cosine and tangent calculations with degree-to-radian conversion and undefined-angle validation.
+- 2D vector magnitude, addition, subtraction and scalar product.
+- Boolean truth tables for expressions with up to four variables, including NOT (!), AND (&), XOR (^) and OR (|), with parentheses and operator precedence.
+
+These tools return formulas, calculation steps and results locally. The truth-table parser validates expressions instead of silently accepting malformed input. Unit tests cover normal calculations and invalid inputs.
