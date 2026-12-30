@@ -62,9 +62,11 @@ class OhmsLawEngine {
     late final double u, i, r;
     late final String formula;
     if (voltage == null) {
-      u = current! * resistance!;
-      i = current;
-      r = resistance;
+      final knownCurrent = current!;
+      final knownResistance = resistance!;
+      u = knownCurrent * knownResistance;
+      i = knownCurrent;
+      r = knownResistance;
       formula = 'U = I × R';
     } else if (current == null) {
       u = voltage;
@@ -73,8 +75,9 @@ class OhmsLawEngine {
           ? 'При U = 0 и R = 0 ток не определяется однозначно в этой модели.'
           : 'При R = 0 и U ≠ 0 идеальная модель даёт неопределённый ток.' );
       }
-      i = voltage / resistance;
-      r = resistance;
+      final knownResistance = resistance!;
+      i = voltage / knownResistance;
+      r = knownResistance;
       formula = 'I = U / R';
     } else {
       u = voltage;
