@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'import_screen.dart';
 import 'subject_tools_screen.dart';
+import 'school_learning_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../services/ai_solver_service.dart';
@@ -43,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ('Библиотека', Icons.menu_book_rounded),
     ('История', Icons.history_rounded),
     ('Решения', Icons.bookmark_rounded),
+    ('Школа 1–11', Icons.school_rounded),
   ];
   static const _subjects = [
     ('Математика','Алгебра, геометрия, анализ',Icons.functions_rounded,Color(0xFF9B83FF)),
@@ -285,7 +287,18 @@ class _HomeScreenState extends State<HomeScreen> {
     ])),
     IconButton.filledTonal(tooltip:'Новая задача',onPressed:()=>_selectTab(0),icon:const Icon(Icons.add_rounded)),
   ]));
-  Widget _page(){switch(_tab){case 1:return _subjectsPage();case 2:return _libraryPage();case 3:return _historyPage();case 4:return _solutionsPage();default:return _solverPage();}}
+  Widget _page(){switch(_tab){case 1:return _subjectsPage();case 2:return _libraryPage();case 3:return _historyPage();case 4:return _solutionsPage();case 5:return _schoolPage();default:return _solverPage();}}
+
+  Widget _schoolPage() => SchoolLearningScreen(onTaskSelected: (subject, prompt) {
+    setState(() {
+      _subject = subject;
+      _mode = 'Пошаговое решение';
+      _question.text = prompt;
+      _answer = '';
+      _solveError = null;
+      _tab = 0;
+    });
+  });
 
   Widget _solverPage()=>ListView(padding:const EdgeInsets.fromLTRB(20,8,20,30),children:[
     Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(
