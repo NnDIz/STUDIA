@@ -14,7 +14,7 @@
 
 ## Текущий статус
 
-**STUDIA 1.9.0 — School Learning 1–11 and College Tools.**
+**STUDIA 2.4.0 — School Learning, Exercise Bank and College Tools.**
 
 Уже реализовано:
 - Адаптивная навигация: боковая панель на широких экранах и нижняя панель на телефонах.
@@ -234,3 +234,16 @@ The school lesson flow now includes a separate offline practice set instead of s
 - Curated multi-format sets currently cover selected foundational topics in grades 1, 5, 7, 8, 9, 10 and 11. Other prepared lessons fall back to their existing practice task until their dedicated sets are authored.
 
 This is an incremental content release, not a claim that every curriculum topic already has a complete exercise library. The next content passes should expand topic coverage and add more answer types, especially diagrams, proofs, graph interpretation, text analysis and practical tasks.
+
+
+## Varied practice and task formats (2.4.0)
+
+The offline exercise bank has been expanded beyond single-answer arithmetic:
+- Multiple-choice questions with selectable options and local checking.
+- Error-analysis tasks that ask learners to identify or quantify a mistake.
+- More word problems, reverse problems, formula selection and multi-step calculations.
+- Curated sets with at least three exercises for every currently prepared offline lesson.
+- Expanded coverage across grades 1–11 for the prepared topics, including multiplication/division, motion, ratios/proportions, geometry, algebra, calculus, Ohm's law and electrical circuits.
+- Each task has its own hint, accepted answer, worked steps and explanation; task attempts continue to feed local progress analytics.
+
+The exercise bank remains a curated starter collection, not complete coverage of every subject and topic in the curriculum. Diagram construction, free-form proofs, long text analysis and graph plotting still need dedicated task renderers and evaluators. The current multiple-choice and exact-answer checks run offline.
