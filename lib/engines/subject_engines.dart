@@ -138,5 +138,7 @@ class Ipv4SubnetEngine {
 
 String _n(double value) {
   if (value == value.roundToDouble()) return value.toStringAsFixed(0);
-  return value.toStringAsPrecision(8).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\\.$'), '');
+  return value.toStringAsPrecision(8).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\., '');
+}
+), '');
 }
