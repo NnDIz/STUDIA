@@ -54,7 +54,7 @@ void main() {
     final lesson = SchoolLessonCatalog.find(7, 'Алгебра', 'Линейные уравнения')!;
     await SchoolProgressStore.recordAttempt(lesson, correct: true);
 
-    await tester.pumpWidget(const MaterialApp(
+    await tester.pumpWidget(MaterialApp(
       theme: ThemeData.dark(),
       home: SchoolProgressScreen(),
     ));
