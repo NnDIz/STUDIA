@@ -90,3 +90,8 @@ Not implemented:
 ## Chemistry engines — 1.1
 
 `ChemistryEngine` parses chemical formulas with element symbols, integer subscripts and nested parentheses, then calculates molar mass using a curated table of common elements. It also calculates amount of substance from mass and molar mass, and solution mass fraction from solute and solution masses. Unsupported elements and invalid formulas are rejected explicitly. All operations return `SubjectEngineResult` and run locally in `SubjectToolsScreen`.
+
+
+## Subject catalogue expansion — 1.2
+
+`SubjectCatalog` remains the single source of truth for the Subjects workspace: each subject entry supplies a name, topic summary and task taxonomy. The catalogue now includes course-specific entries for higher mathematics, fundamentals of electrical engineering, information technology, hardware architecture, operating systems and environments, engineering computer graphics, professional foreign language, and physical education. The home solver subject selector exposes these disciplines as well. Catalogue tests assert that the curriculum subjects exist and every subject has non-empty topic/task metadata.
