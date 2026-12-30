@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studia/data/school_curriculum.dart';\nimport 'package:studia/data/school_lesson_catalog.dart';\nimport 'package:studia/screens/school_lesson_screen.dart';
+import 'package:studia/data/school_curriculum.dart';
+import 'package:studia/data/school_lesson_catalog.dart';
+import 'package:studia/screens/school_lesson_screen.dart';
 import 'package:studia/screens/school_learning_screen.dart';
 
 void main() {
