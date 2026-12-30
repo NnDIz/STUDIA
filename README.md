@@ -221,3 +221,16 @@ The school progress dashboard now includes visual analytics:
 - Timestamped practice events are stored locally alongside aggregate lesson counters and are cleared with the progress history.
 
 Chart scope is intentionally explicit: daily charts begin collecting data with this version because earlier aggregate records did not preserve individual attempt timestamps. Grade completion represents only the currently prepared offline lessons, not full mastery of every topic in a grade.
+
+
+## Varied exercise bank (2.3.0)
+
+The school lesson flow now includes a separate offline practice set instead of stopping at one sample question.
+
+- Multiple task formats: direct calculations, word problems, reverse problems and concept checks.
+- Three difficulty levels where curated material is available: basic, intermediate and advanced.
+- Per-task hints, accepted answer variants and step-by-step worked solutions.
+- Answer checks run locally; attempts continue to feed the local school progress history.
+- Curated multi-format sets currently cover selected foundational topics in grades 1, 5, 7, 8, 9, 10 and 11. Other prepared lessons fall back to their existing practice task until their dedicated sets are authored.
+
+This is an incremental content release, not a claim that every curriculum topic already has a complete exercise library. The next content passes should expand topic coverage and add more answer types, especially diagrams, proofs, graph interpretation, text analysis and practical tasks.
