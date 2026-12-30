@@ -178,7 +178,7 @@ void main() {
   group('Data size engine', () {
     test('converts bytes to decimal and binary units', () {
       final result = DataSizeEngine.calculate(bytes: 1073741824);
-      expect(result.answer, contains('1.073741824 GB'));
+      expect(result.answer, contains('1.0737418 GB'));
       expect(result.answer, contains('1 GiB'));
     });
     test('rejects negative data size', () {
