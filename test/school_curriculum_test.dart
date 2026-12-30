@@ -7,7 +7,7 @@ import 'package:studia/screens/school_lesson_screen.dart';
 import 'package:studia/screens/school_learning_screen.dart';
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({});
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   group('SchoolLessonCatalog', () {
     test('finds curated lessons for representative grades', () {
       expect(SchoolLessonCatalog.find(1, 'Математика', 'Сложение и вычитание до 10'), isNotNull);
