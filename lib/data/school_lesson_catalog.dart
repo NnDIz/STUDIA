@@ -153,7 +153,7 @@ class SchoolLessonCatalog {
       .trim()
       .toLowerCase()
       .replaceAll('ё', 'е')
-      .replaceAll(RegExp(r'\\s+'), '')
+      .replaceAll(RegExp(r'\s+'), '')
       .replaceAll(',', '.');
 
   static bool checkAnswer(SchoolLesson lesson, String answer) {
