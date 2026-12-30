@@ -46,12 +46,12 @@ class _SchoolExerciseBankScreenState extends State<SchoolExerciseBankScreen> {
         gradient: const LinearGradient(colors: [Color(0xFF30245B), Color(0xFF172C45)]),
         border: Border.all(color: const Color(0xFF514580))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('\${widget.lesson.grade} КЛАСС · \${widget.lesson.subject.toUpperCase()}',
+          Text('${widget.lesson.grade} КЛАСС · ${widget.lesson.subject.toUpperCase()}',
             style: const TextStyle(color: StudiaApp.cyan, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
           const SizedBox(height: 7),
           Text(widget.lesson.topic, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
-          Text('\${_items.length} задания · \${_index + 1} из \${_items.length}',
+          Text('${_items.length} задания · ${_index + 1} из ${_items.length}',
             style: const TextStyle(color: Colors.white70, fontSize: 11)),
           const SizedBox(height: 8),
           ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
@@ -59,7 +59,7 @@ class _SchoolExerciseBankScreenState extends State<SchoolExerciseBankScreen> {
         ])),
       const SizedBox(height: 13),
       Wrap(spacing: 7, runSpacing: 7, children: List.generate(_items.length, (i) => ChoiceChip(
-        label: Text('\${i + 1}. \${_kind(_items[i].kind)}'), selected: i == _index,
+        label: Text('${i + 1}. ${_kind(_items[i].kind)}'), selected: i == _index,
         onSelected: (_) => _select(i), selectedColor: StudiaApp.violet.withValues(alpha: .3),
         side: BorderSide(color: i == _index ? StudiaApp.cyan : Colors.white12),
         labelStyle: const TextStyle(color: Colors.white, fontSize: 10)))),
@@ -101,7 +101,7 @@ class _SchoolExerciseBankScreenState extends State<SchoolExerciseBankScreen> {
           const SizedBox(height: 9),
           ...item.solutionSteps.asMap().entries.map((e) => Padding(padding: const EdgeInsets.only(bottom: 8),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('\${e.key + 1}.', style: const TextStyle(color: StudiaApp.cyan, fontWeight: FontWeight.w900)),
+              Text('${e.key + 1}.', style: const TextStyle(color: StudiaApp.cyan, fontWeight: FontWeight.w900)),
               const SizedBox(width: 8), Expanded(child: Text(e.value, style: const TextStyle(fontSize: 12, height: 1.5, color: Colors.white70))),
             ]))),
           const Divider(color: Colors.white12),
