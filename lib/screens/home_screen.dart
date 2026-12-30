@@ -371,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen> {
       SolutionContent(content:_answer.isEmpty?'Подготавливаю ответ…':_answer),
     ])),
     const SizedBox(height:24),_label('БЫСТРЫЙ ВЫБОР ПРЕДМЕТА'),const SizedBox(height:10),
-    Wrap(spacing:8,runSpacing:8,children:['Математика','Программирование','Физика','Электротехника','Английский','Компьютерные сети'].map((subject)=>ChoiceChip(
+    Wrap(spacing:8,runSpacing:8,children:['Элементы высшей математики','Основы электротехники','Информационные технологии','Архитектура аппаратных средств','Операционные системы и среды','Инженерная компьютерная графика','Иностранный язык в профессиональной деятельности','Физическая культура'].map((subject)=>ChoiceChip(
       label:Text(subject),selected:_subject==subject,onSelected:(_)=>setState(()=>_subject=subject),
     )).toList()),
   ]);
