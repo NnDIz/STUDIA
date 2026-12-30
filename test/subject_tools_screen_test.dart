@@ -79,4 +79,36 @@ void main() {
     expect(find.text('M(H2SO4) = 98.072 г/моль'), findsOneWidget);
   });
 
+  testWidgets('arithmetic progression sum is available in the subject tools', (tester) async {
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: SubjectToolsScreen()));
+    await tester.pumpAndSettle();
+    await selectTool(tester, 'Математика · арифметическая прогрессия · сумма');
+    await tester.tap(find.text('Вычислить'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sₙ = 143'), findsOneWidget);
+  });
+
+  testWidgets('logarithm tool is available in the subject tools', (tester) async {
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: SubjectToolsScreen()));
+    await tester.pumpAndSettle();
+    await selectTool(tester, 'Математика · логарифм');
+    await tester.enterText(find.byType(TextField).first, '2');
+    await tester.enterText(find.byType(TextField).last, '8');
+    await tester.tap(find.text('Вычислить'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('logₐ(b) = 3'), findsOneWidget);
+  });
+
 }
