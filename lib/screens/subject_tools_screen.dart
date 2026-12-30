@@ -39,7 +39,6 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   bool get _matrix => _tool.startsWith('Математика · матрица');
   bool get _complex => _tool.startsWith('Математика · комплексные числа');
   bool get _dataSize => _tool == 'Аппаратная часть · объём данных';
-  bool get _electrical => _power || _series || _parallel || _kirchhoff;
   bool get _chemMolar => _tool == 'Химия · молярная масса';
   bool get _chemAmount => _tool == 'Химия · количество вещества';
   bool get _chemFraction => _tool == 'Химия · массовая доля раствора';
@@ -340,7 +339,7 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
                   padding: const EdgeInsets.only(bottom: 9),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${entry.key + 1}. ', style: const TextStyle(color: StudiaApp.cyan, fontWeight: FontWeight.w800)),
-                    Expanded(child: SelectableText(entry.value, style: const TextStyle(color: Colors.white80, fontSize: 12, height: 1.45))),
+                    Expanded(child: SelectableText(entry.value, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12, height: 1.45))),
                   ]),
                 )),
                 const Divider(height: 22),
