@@ -80,3 +80,8 @@ Not implemented:
 ## Physics engines — 0.9
 
 `KinematicsEngine`, `NewtonSecondLawEngine`, `WorkEnergyEngine`, and `MomentumEngine` provide deterministic SI-unit calculations. They return the shared `SubjectEngineResult` shape with a formula-oriented solution trace. The subject tools screen routes each physics tool to its dedicated engine; no physics calculation depends on the AI gateway.
+
+
+## Electrical engineering engines — 1.0
+
+`ElectricalPowerEngine` calculates active DC power from voltage and current. `ResistorNetworkEngine` calculates equivalent resistance for series and parallel networks. `KirchhoffCurrentEngine` checks node current balance using the first Kirchhoff law. Each engine returns `SubjectEngineResult` and is routed through `SubjectToolsScreen`.
