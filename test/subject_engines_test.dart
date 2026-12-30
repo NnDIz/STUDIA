@@ -26,6 +26,7 @@ void main() {
     test('rejects ambiguous or invalid input', () {
       expect(() => OhmsLawEngine.calculate(voltage: 12), throwsArgumentError);
       expect(() => OhmsLawEngine.calculate(voltage: 12, current: 0), throwsArgumentError);
+      expect(() => OhmsLawEngine.calculate(voltage: 0, resistance: 0), throwsArgumentError);
     });
   });
 
@@ -183,6 +184,26 @@ void main() {
     });
     test('rejects negative data size', () {
       expect(() => DataSizeEngine.calculate(bytes: -1), throwsArgumentError);
+    });
+  });
+
+  group('Progression and logarithm engines', () {
+    test('calculates arithmetic progression term and sum', () {
+      expect(ArithmeticProgressionEngine.calculate(first: 2, difference: 3, count: 5, operation: 'term').answer, 'aₙ = 14');
+      expect(ArithmeticProgressionEngine.calculate(first: 2, difference: 3, count: 5, operation: 'sum').answer, 'Sₙ = 40');
+    });
+    test('calculates geometric progression including ratio one', () {
+      expect(GeometricProgressionEngine.calculate(first: 3, ratio: 2, count: 4, operation: 'term').answer, 'bₙ = 24');
+      expect(GeometricProgressionEngine.calculate(first: 3, ratio: 1, count: 4, operation: 'sum').answer, 'Sₙ = 12');
+    });
+    test('calculates logarithms and powers', () {
+      expect(LogarithmEngine.calculate(base: 2, argument: 8).answer, 'logₐ(b) = 3');
+      expect(ExponentialEngine.calculate(base: 2, exponent: 5).answer, '2.0^5.0 = 32');
+    });
+    test('rejects invalid logarithm and progression inputs', () {
+      expect(() => LogarithmEngine.calculate(base: 1, argument: 8), throwsArgumentError);
+      expect(() => LogarithmEngine.calculate(base: 2, argument: 0), throwsArgumentError);
+      expect(() => ArithmeticProgressionEngine.calculate(first: 1, difference: 2, count: 0, operation: 'sum'), throwsArgumentError);
     });
   });
 
