@@ -28,7 +28,7 @@ void main() {
           contains('Первообразная и интеграл'));
     });
 
-    test('returns no subjects outside school grades', () {
+    test('adds foreign language and school-wide subjects at senior level', () {\n      final names = SchoolCurriculum.additionalForGrade(11).map((s) => s.name).toList();\n      expect(names, contains('Иностранный язык'));\n      expect(names, contains('Обществознание'));\n      expect(names, contains('Физическая культура'));\n    });\n\n    test('returns no subjects outside school grades', () {
       expect(SchoolCurriculum.forGrade(0), isEmpty);
       expect(SchoolCurriculum.forGrade(12), isEmpty);
     });
