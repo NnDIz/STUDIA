@@ -214,7 +214,7 @@ class _BarPainter extends CustomPainter {
     const left = 8.0, right = 8.0, top = 14.0, bottom = 25.0;
     final chartHeight = size.height - top - bottom;
     final chartWidth = size.width - left - right;
-    final maxValue = math.max(1.0, values.fold<double>(0, math.max));
+    final maxValue = math.max(1.0, values.fold<double>(0, (maximum, value) => math.max(maximum, value).toDouble()));
     final grid = Paint()..color = Colors.white.withValues(alpha: .09)..strokeWidth = 1;
     for (var i = 0; i <= 3; i++) {
       final y = top + chartHeight * i / 3;
