@@ -23,6 +23,9 @@ void main() {
     expect(record.correctAttempts, 1);
     expect(record.completed, isTrue);
     expect(record.accuracy, 0.5);
+    final events = await SchoolProgressStore.loadEvents();
+    expect(events, hasLength(2));
+    expect(events.map((event) => event.correct), [false, true]);
 
     final reloaded = await SchoolProgressStore.load();
     expect(reloaded[lesson.key]!.completed, isTrue);
@@ -45,6 +48,7 @@ void main() {
     await SchoolProgressStore.clear();
 
     expect(await SchoolProgressStore.load(), isEmpty);
+    expect(await SchoolProgressStore.loadEvents(), isEmpty);
   });
   testWidgets('progress dashboard displays saved lesson history', (tester) async {
     final lesson = SchoolLessonCatalog.find(7, 'Алгебра', 'Линейные уравнения')!;
@@ -60,6 +64,10 @@ void main() {
     expect(find.text('Освоено уроков'), findsOneWidget);
     expect(find.text('Линейные уравнения'), findsOneWidget);
     expect(find.text('100%'), findsOneWidget);
+    expect(find.text('ГРАФИКИ ОБУЧЕНИЯ'), findsOneWidget);
+    expect(find.text('Активность за 7 дней'), findsOneWidget);
+    expect(find.text('Точность по предметам'), findsOneWidget);
+    expect(find.text('Освоение по классам'), findsOneWidget);
   });
 
 }
