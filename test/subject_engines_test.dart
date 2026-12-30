@@ -152,4 +152,37 @@ void main() {
       expect(() => ElectricalEnergyEngine.calculate(powerWatts: -1, timeHours: 2), throwsArgumentError);
     });
   });
+  group('Linear algebra engines', () {
+    test('calculates a 2x2 determinant', () {
+      expect(Matrix2x2Engine.calculate('1, 2; 3, 4', operation: 'determinant').answer, 'det(A) = -2');
+    });
+    test('calculates inverse matrix', () {
+      expect(Matrix2x2Engine.calculate('1, 2; 3, 4', operation: 'inverse').answer, contains('A⁻¹ = [[-2, 1], [1.5, -0.5]]'));
+    });
+    test('rejects singular inverse and malformed matrix', () {
+      expect(() => Matrix2x2Engine.calculate('1, 2; 2, 4', operation: 'inverse'), throwsArgumentError);
+      expect(() => Matrix2x2Engine.calculate('1, 2, 3', operation: 'determinant'), throwsArgumentError);
+    });
+  });
+  group('Complex number engine', () {
+    test('adds complex numbers', () {
+      expect(ComplexNumberEngine.calculate(real1: 2, imaginary1: 3, real2: 4, imaginary2: -1, operation: 'add').answer, 'z = 6 + 2i');
+    });
+    test('multiplies complex numbers', () {
+      expect(ComplexNumberEngine.calculate(real1: 1, imaginary1: 2, real2: 3, imaginary2: 4, operation: 'multiply').answer, 'z = -5 + 10i');
+    });
+    test('rejects division by zero complex number', () {
+      expect(() => ComplexNumberEngine.calculate(real1: 1, imaginary1: 2, real2: 0, imaginary2: 0, operation: 'divide'), throwsArgumentError);
+    });
+  });
+  group('Data size engine', () {
+    test('converts bytes to decimal and binary units', () {
+      final result = DataSizeEngine.calculate(bytes: 1073741824);
+      expect(result.answer, contains('1.073741824 GB'));
+      expect(result.answer, contains('1 GiB'));
+    });
+    test('rejects negative data size', () {
+      expect(() => DataSizeEngine.calculate(bytes: -1), throwsArgumentError);
+    });
+  });
 }
