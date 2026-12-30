@@ -304,3 +304,103 @@ class KirchhoffCurrentEngine {
     notes: const ['Проверь направления токов и полноту списка ветвей.']);
   }
 }
+
+class ChemistryEngine {
+  static const Map<String, double> _atomicMasses = {
+    'H': 1.008, 'He': 4.0026, 'Li': 6.94, 'Be': 9.0122, 'B': 10.81,
+    'C': 12.011, 'N': 14.007, 'O': 15.999, 'F': 18.998, 'Ne': 20.180,
+    'Na': 22.990, 'Mg': 24.305, 'Al': 26.982, 'Si': 28.085, 'P': 30.974,
+    'S': 32.06, 'Cl': 35.45, 'Ar': 39.948, 'K': 39.098, 'Ca': 40.078,
+    'Cr': 51.996, 'Mn': 54.938, 'Fe': 55.845, 'Co': 58.933, 'Ni': 58.693,
+    'Cu': 63.546, 'Zn': 65.38, 'Br': 79.904, 'Ag': 107.868, 'I': 126.904,
+    'Ba': 137.327, 'Au': 196.967, 'Hg': 200.592, 'Pb': 207.2,
+  };
+
+  static SubjectEngineResult molarMass(String formula) {
+    final source = formula.replaceAll(' ', '');
+    if (source.isEmpty) throw ArgumentError('Введи химическую формулу, например H2SO4 или Ca(OH)2.');
+    var index = 0;
+    final contributions = <String>[];
+
+    int readCount() {
+      final start = index;
+      while (index < source.length && RegExp(r'[0-9]').hasMatch(source[index])) { index++; }
+      if (start == index) return 1;
+      final count = int.parse(source.substring(start, index));
+      if (count < 1) throw ArgumentError('Индекс элемента должен быть положительным.');
+      return count;
+    }
+
+    Map<String, int> parseGroup({bool nested = false}) {
+      final counts = <String, int>{};
+      while (index < source.length) {
+        final char = source[index];
+        if (char == ')') {
+          if (!nested) throw ArgumentError('Лишняя закрывающая скобка в формуле.');
+          index++;
+          return counts;
+        }
+        if (char == '(') {
+          index++;
+          final group = parseGroup(nested: true);
+          if (index >= source.length || source[index - 1] != ')') throw ArgumentError('Не закрыта скобка в химической формуле.');
+          final multiplier = readCount();
+          for (final entry in group.entries) {
+            counts[entry.key] = (counts[entry.key] ?? 0) + entry.value * multiplier;
+          }
+          continue;
+        }
+        if (!RegExp(r'[A-Z]').hasMatch(char)) throw ArgumentError('Некорректный символ «$char» в химической формуле.');
+        final start = index++;
+        while (index < source.length && RegExp(r'[a-z]').hasMatch(source[index])) { index++; }
+        final element = source.substring(start, index);
+        if (!_atomicMasses.containsKey(element)) throw ArgumentError('Элемент $element пока отсутствует в таблице атомных масс STUDIA.');
+        counts[element] = (counts[element] ?? 0) + readCount();
+      }
+      if (nested) throw ArgumentError('Не закрыта скобка в химической формуле.');
+      return counts;
+    }
+
+    final counts = parseGroup();
+    if (counts.isEmpty) throw ArgumentError('Не удалось разобрать химическую формулу.');
+    var total = 0.0;
+    for (final element in counts.keys.toList()..sort()) {
+      final amount = counts[element]!;
+      final contribution = _atomicMasses[element]! * amount;
+      total += contribution;
+      contributions.add('$element: ${_n(_atomicMasses[element]!)} × $amount = ${_n(contribution)}');
+    }
+    return SubjectEngineResult(
+      title: 'Молярная масса вещества',
+      steps: ['Разбираем формулу $source и считаем количество атомов каждого элемента.', ...contributions, 'Складываем вклады всех элементов.'],
+      answer: 'M($source) = ${_n(total)} г/моль',
+      notes: const ['Использованы стандартные относительные атомные массы. Результат округлён для отображения.'],
+    );
+  }
+
+  static SubjectEngineResult amountOfSubstance({required double mass, required double molarMass}) {
+    if (![mass, molarMass].every((v) => v.isFinite) || mass < 0 || molarMass <= 0) {
+      throw ArgumentError('Масса должна быть неотрицательной, а молярная масса — положительной.');
+    }
+    final amount = mass / molarMass;
+    return SubjectEngineResult(
+      title: 'Количество вещества',
+      steps: ['Формула: n = m / M.', 'Подставляем: n = ${_n(mass)} / ${_n(molarMass)}.', 'Делим массу вещества на молярную массу.'],
+      answer: 'n = ${_n(amount)} моль',
+      notes: const ['Масса m — в граммах, молярная масса M — в г/моль.'],
+    );
+  }
+
+  static SubjectEngineResult massFraction({required double soluteMass, required double solutionMass}) {
+    if (![soluteMass, solutionMass].every((v) => v.isFinite) || soluteMass < 0 || solutionMass <= 0 || soluteMass > solutionMass) {
+      throw ArgumentError('Масса растворённого вещества не может быть отрицательной или больше массы раствора; масса раствора должна быть положительной.');
+    }
+    final fraction = soluteMass / solutionMass;
+    return SubjectEngineResult(
+      title: 'Массовая доля вещества в растворе',
+      steps: ['Формула: ω = m(вещества) / m(раствора).', 'Подставляем: ω = ${_n(soluteMass)} / ${_n(solutionMass)}.', 'Умножаем долю на 100%, чтобы получить массовую долю в процентах.'],
+      answer: 'ω = ${_n(fraction * 100)} %',
+      notes: const ['Масса раствора включает растворённое вещество и растворитель.'],
+    );
+  }
+}
