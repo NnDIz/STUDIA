@@ -41,4 +41,22 @@ void main() {
     expect(find.textContaining('192.168.1.0/24'), findsOneWidget);
     expect(find.textContaining('192.168.1.255'), findsOneWidget);
   });
+  testWidgets('quadratic equation selection uses quadratic solver', (tester) async {
+    await tester.view.setPhysicalSize(const Size(900, 1200));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: SubjectToolsScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Математика · квадратное уравнение').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Вычислить'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Действительных корней нет.'), findsOneWidget);
+  });
+
 }
