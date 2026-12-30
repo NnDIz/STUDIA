@@ -343,7 +343,6 @@ class ChemistryEngine {
         if (char == '(') {
           index++;
           final group = parseGroup(nested: true);
-          if (index >= source.length || source[index - 1] != ')') throw ArgumentError('Не закрыта скобка в химической формуле.');
           final multiplier = readCount();
           for (final entry in group.entries) {
             counts[entry.key] = (counts[entry.key] ?? 0) + entry.value * multiplier;
