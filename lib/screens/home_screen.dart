@@ -55,6 +55,14 @@ class _HomeScreenState extends State<HomeScreen> {
     ('История и обществознание','События, понятия, анализ',Icons.account_balance_rounded,Color(0xFFB4A0FF)),
     ('Русский язык и литература','Орфография, анализ, сочинения',Icons.edit_note_rounded,Color(0xFFFFB86B)),
     ('Другие дисциплины','Тексты, доклады, лабораторные',Icons.school_rounded,Color(0xFF61D5E8)),
+    ('Элементы высшей математики','Анализ, матрицы, интегралы',Icons.functions_rounded,Color(0xFF9B83FF)),
+    ('Основы электротехники','Цепи, измерения, переменный ток',Icons.electrical_services_rounded,Color(0xFFFFB86B)),
+    ('Информационные технологии','Документы, таблицы, презентации',Icons.dataset_rounded,Color(0xFF61D5E8)),
+    ('Архитектура аппаратных средств','Процессоры, память, комплектующие',Icons.memory_rounded,Color(0xFF7CB8FF)),
+    ('Операционные системы и среды','Windows, Linux, командная строка',Icons.settings_suggest_rounded,Color(0xFF65D6A4)),
+    ('Инженерная компьютерная графика','Чертежи, проекции, CAD',Icons.architecture_rounded,Color(0xFFFFB86B)),
+    ('Иностранный язык в профессиональной деятельности','Технический английский и документация',Icons.translate_rounded,Color(0xFFFF83B1)),
+    ('Физическая культура','Теория, правила и спортивная подготовка',Icons.fitness_center_rounded,Color(0xFF65D6A4)),
   ];
   static const _library = [
     ('Математика','Квадратное уравнение','Для ax² + bx + c = 0 дискриминант D = b² − 4ac. Корни: x = (−b ± √D) / 2a.'),
