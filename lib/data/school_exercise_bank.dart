@@ -30,10 +30,10 @@ class SchoolExercise {
 /// Curated offline tasks with different formats, difficulty and individual solutions.
 class SchoolExerciseBank {
   static List<SchoolExercise> forLesson(SchoolLesson lesson) {
-    final key = '\${lesson.grade}|\${lesson.subject}|\${lesson.topic}';
+    final key = '${lesson.grade}|${lesson.subject}|${lesson.topic}';
     return _bank[key] ?? [
       SchoolExercise(
-        id: '\${lesson.grade}-\${lesson.topic}-practice',
+        id: '${lesson.grade}-${lesson.topic}-practice',
         kind: SchoolExerciseKind.calculation,
         title: 'Закрепление темы',
         prompt: lesson.practiceQuestion,
