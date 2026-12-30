@@ -186,3 +186,40 @@ void main() {
     });
   });
 }
+
+
+  group('Trigonometry engine', () {
+    test('calculates sine and cosine in degrees', () {
+      expect(TrigonometryEngine.calculate(angleDegrees: 30, operation: 'sin').answer, contains('0.5'));
+      expect(TrigonometryEngine.calculate(angleDegrees: 60, operation: 'cos').answer, contains('0.5'));
+    });
+    test('rejects tangent at 90 degrees', () {
+      expect(() => TrigonometryEngine.calculate(angleDegrees: 90, operation: 'tan'), throwsArgumentError);
+    });
+  });
+  group('Vector engine', () {
+    test('calculates vector magnitude', () {
+      expect(Vector2DEngine.calculate('3, 4', operation: 'magnitude').answer, '|a| = 5');
+    });
+    test('calculates vector sum and dot product', () {
+      expect(Vector2DEngine.calculate('1, 2; 3, 4', operation: 'add').answer, 'a + b = (4; 6)');
+      expect(Vector2DEngine.calculate('1, 2; 3, 4', operation: 'dot').answer, 'a · b = 11');
+    });
+    test('rejects malformed vectors', () {
+      expect(() => Vector2DEngine.calculate('1, 2; 3', operation: 'add'), throwsArgumentError);
+    });
+  });
+  group('Logic truth table engine', () {
+    test('generates a table for conjunction', () {
+      final result = LogicTruthTableEngine.generate('A & B');
+      expect(result.answer, contains('0 | 0 | 0'));
+      expect(result.answer, contains('1 | 1 | 1'));
+    });
+    test('supports negation and parentheses', () {
+      expect(LogicTruthTableEngine.generate('!(A & B)').answer, contains('1 | 1 | 0'));
+    });
+    test('rejects unsupported variable count and malformed expression', () {
+      expect(() => LogicTruthTableEngine.generate('A & B & C & D & E'), throwsArgumentError);
+      expect(() => LogicTruthTableEngine.generate('(A & B'), throwsArgumentError);
+    });
+  });
