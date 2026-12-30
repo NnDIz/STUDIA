@@ -20,17 +20,39 @@ void main() {
     });
 
     test('includes grade-appropriate mathematics progression', () {
-      expect(SchoolCurriculum.forGrade(1).firstWhere((s) => s.name == 'Математика').topics,
-          contains('Сложение и вычитание до 10'));
-      expect(SchoolCurriculum.forGrade(9).firstWhere((s) => s.name == 'Алгебра').topics,
-          contains('Арифметическая прогрессия'));
-      expect(SchoolCurriculum.forGrade(11).firstWhere((s) => s.name.startsWith('Алгебра')).topics,
-          contains('Первообразная и интеграл'));
+      expect(
+        SchoolCurriculum.forGrade(1)
+            .firstWhere((s) => s.name == 'Математика')
+            .topics,
+        contains('Сложение и вычитание до 10'),
+      );
+      expect(
+        SchoolCurriculum.forGrade(9)
+            .firstWhere((s) => s.name == 'Алгебра')
+            .topics,
+        contains('Арифметическая прогрессия'),
+      );
+      expect(
+        SchoolCurriculum.forGrade(11)
+            .firstWhere((s) => s.name.startsWith('Алгебра'))
+            .topics,
+        contains('Первообразная и интеграл'),
+      );
     });
 
-    test('adds foreign language and school-wide subjects at senior level', () {\n      final names = SchoolCurriculum.additionalForGrade(11).map((s) => s.name).toList();\n      expect(names, contains('Иностранный язык'));\n      expect(names, contains('Обществознание'));\n      expect(names, contains('Физическая культура'));\n    });\n\n    test('returns no subjects outside school grades', () {
+    test('adds foreign language and school-wide subjects at senior level', () {
+      final names = SchoolCurriculum.additionalForGrade(11)
+          .map((s) => s.name)
+          .toList();
+      expect(names, contains('Иностранный язык'));
+      expect(names, contains('Обществознание'));
+      expect(names, contains('Физическая культура'));
+    });
+
+    test('returns no subjects outside school grades', () {
       expect(SchoolCurriculum.forGrade(0), isEmpty);
       expect(SchoolCurriculum.forGrade(12), isEmpty);
+      expect(SchoolCurriculum.additionalForGrade(12), isEmpty);
     });
   });
 
@@ -63,6 +85,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selectedSubject, 'Алгебра');
+    expect(selectedPrompt, contains('9'));
     expect(selectedPrompt, contains('Арифметическая прогрессия'));
     expect(selectedPrompt, contains('Объяснить тему с нуля'));
   });
