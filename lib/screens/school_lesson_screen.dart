@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/school_lesson_catalog.dart';
 import '../data/school_progress_store.dart';
+import 'school_exercise_bank_screen.dart';
 import '../studia_app.dart';
 
 class SchoolLessonScreen extends StatefulWidget {
@@ -172,6 +173,30 @@ class _SchoolLessonScreenState extends State<SchoolLessonScreen> {
                 ],
               ],
             ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: const Color(0xFF17283B),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFF31566A)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('БОЛЬШЕ ПРАКТИКИ', style: TextStyle(
+                color: StudiaApp.cyan, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 6),
+              const Text('Не ограничивайся одним примером. Реши задачи разных типов и уровней сложности.',
+                style: TextStyle(color: Colors.white70, fontSize: 11, height: 1.45)),
+              const SizedBox(height: 10),
+              SizedBox(width: double.infinity, child: FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => SchoolExerciseBankScreen(lesson: lesson),
+                )),
+                icon: const Icon(Icons.grid_view_rounded),
+                label: const Text('Открыть набор заданий'),
+              )),
+            ]),
           ),
           const SizedBox(height: 15),
           const Text(
