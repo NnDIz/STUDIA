@@ -181,3 +181,19 @@ The curriculum is an adaptable learning map, not a claim that every school follo
 
 The existing advanced subject calculators remain available separately and are not restricted to school grades.
 
+
+
+## Offline school lessons and practice (2.0.0)
+
+The School workspace now includes a first curated offline lesson library. A topic with a prepared lesson exposes **Open ready lesson** directly from its topic actions.
+
+Each prepared lesson contains:
+- A plain-language introduction and key points.
+- A worked example broken into explicit steps.
+- A short independent practice question.
+- Local answer checking against accepted answer formats.
+- Feedback and an explanation after checking.
+
+The initial lesson set covers representative topics in grades 1, 3, 5, 6, 7, 8, 9, 10 and 11, including arithmetic, multiplication, fractions, proportions, equations, Pythagorean theorem, Ohm's law, quadratic equations, derivatives and definite integrals. This is a starter library, not complete coverage of every topic yet. Other topics continue to use the grade-aware solver workflow.
+
+The prepared lessons work without an AI provider. Free-form answer evaluation, personalized progress tracking and a complete lesson library remain future work.
