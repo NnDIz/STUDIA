@@ -14,7 +14,7 @@
 
 ## Текущий статус
 
-**STUDIA 1.1.0 — Mathematics, Physics, Electrical Engineering & Chemistry preview.**
+**STUDIA 1.9.0 — School Learning 1–11 and College Tools.**
 
 Уже реализовано:
 - Адаптивная навигация: боковая панель на широких экранах и нижняя панель на телефонах.
@@ -164,3 +164,20 @@ The local subject toolkit now includes arithmetic and geometric progression term
 - Uniform circular motion: centripetal acceleration, angular velocity and rotation frequency.
 
 Each tool is deterministic and local. Inputs and outputs use SI units; invalid domains and numeric overflow are rejected.
+
+
+## School learning · grades 1–11 (1.9.0)
+
+The new **School** workspace organizes learning by grade instead of presenting one undifferentiated subject list.
+
+- **Grades 1–4:** primary-school foundations, including literacy, reading, mathematics, the world around us, foreign language and creative subjects.
+- **Grades 5–9:** core school subjects with grade-specific progression, including algebra, geometry, Russian, literature, history, geography, biology, physics, chemistry, informatics and social studies.
+- **Grades 10–11:** senior-school topics, deeper subject coverage and preparation paths for final assessments such as OGE/EGE where relevant.
+- Choose a grade, search within its subjects, expand a subject and select a topic.
+- Each topic offers six learning modes: explain from zero, solve step by step, work through an example, check the learner's solution, generate similar practice, or prepare for a test/exam.
+- Selecting a topic transfers the grade, subject, topic and learning mode into the main solver prompt. The solver is instructed to explain at the selected grade level, show intermediate steps and check the result.
+
+The curriculum is an adaptable learning map, not a claim that every school follows an identical sequence. Topic order and depth can vary by school, region and textbook. The school workspace is a navigation and learning-flow foundation; actual generated AI explanations still require a configured AI Gateway and provider.
+
+The existing advanced subject calculators remain available separately and are not restricted to school grades.
+
