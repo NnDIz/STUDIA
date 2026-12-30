@@ -1,0 +1,47 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:studia/data/school_lesson_catalog.dart';
+import 'package:studia/data/school_progress_store.dart';
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('records attempts, correctness and completion across reloads', () async {
+    final lesson = SchoolLessonCatalog.find(7, 'Алгебра', 'Линейные уравнения')!;
+
+    await SchoolProgressStore.recordAttempt(lesson, correct: false);
+    await SchoolProgressStore.recordAttempt(lesson, correct: true);
+
+    final records = await SchoolProgressStore.load();
+    final record = records[lesson.key]!;
+
+    expect(record.attempts, 2);
+    expect(record.correctAttempts, 1);
+    expect(record.completed, isTrue);
+    expect(record.accuracy, 0.5);
+
+    final reloaded = await SchoolProgressStore.load();
+    expect(reloaded[lesson.key]!.completed, isTrue);
+    expect(reloaded[lesson.key]!.attempts, 2);
+  });
+
+  test('does not mark a lesson complete after incorrect answers only', () async {
+    final lesson = SchoolLessonCatalog.find(8, 'Физика', 'Закон Ома')!;
+    await SchoolProgressStore.recordAttempt(lesson, correct: false);
+
+    final record = (await SchoolProgressStore.load())[lesson.key]!;
+    expect(record.completed, isFalse);
+    expect(record.correctAttempts, 0);
+    expect(record.accuracy, 0);
+  });
+
+  test('clears local progress', () async {
+    final lesson = SchoolLessonCatalog.find(1, 'Математика', 'Сложение и вычитание до 10')!;
+    await SchoolProgressStore.recordAttempt(lesson, correct: true);
+    await SchoolProgressStore.clear();
+
+    expect(await SchoolProgressStore.load(), isEmpty);
+  });
+}
