@@ -150,3 +150,8 @@ The practical solver includes additional deterministic tools:
 - RC time constant, including the common 5τ settling approximation.
 
 Capacitance inputs in the UI are expressed in microfarads; internal calculations use farads. Cache geometry and address-width constraints are validated before producing a result. Unit tests cover normal and invalid cases.
+
+
+## Mathematics tools (1.7.0)
+
+The local subject toolkit now includes arithmetic and geometric progression term/sum calculators, logarithms with arbitrary valid bases, and real-valued exponentiation. Domain checks and overflow guards are included. Ohm's law now explicitly rejects the indeterminate zero-voltage/zero-resistance case instead of allowing an undefined current.
