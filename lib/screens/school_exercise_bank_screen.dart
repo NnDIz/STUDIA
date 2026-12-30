@@ -17,6 +17,7 @@ class _SchoolExerciseBankScreenState extends State<SchoolExerciseBankScreen> {
   int _index = 0;
   bool? _correct;
   bool _hint = false, _solution = false, _saving = false;
+  String? _selectedChoice;
   SchoolExercise get item => _items[_index];
 
   @override
@@ -25,12 +26,13 @@ class _SchoolExerciseBankScreenState extends State<SchoolExerciseBankScreen> {
   void dispose() { _answer.dispose(); super.dispose(); }
 
   void _select(int value) => setState(() {
-    _index = value; _answer.clear(); _correct = null; _hint = false; _solution = false;
+    _index = value; _answer.clear(); _selectedChoice = null; _correct = null; _hint = false; _solution = false;
   });
 
   Future<void> _check() async {
-    if (_answer.text.trim().isEmpty || _saving) return;
-    final result = item.check(_answer.text);
+    final answer = item.options.isNotEmpty ? (_selectedChoice ?? '') : _answer.text;
+    if (answer.trim().isEmpty || _saving) return;
+    final result = item.check(answer);
     setState(() { _correct = result; _saving = true; });
     try { await SchoolProgressStore.recordAttempt(widget.lesson, correct: result); }
     catch (_) { /* Keep practice available if local storage is unavailable. */ }
@@ -74,9 +76,25 @@ class _SchoolExerciseBankScreenState extends State<SchoolExerciseBankScreen> {
           const SizedBox(height: 10),
           Text(item.prompt, style: const TextStyle(fontSize: 14, height: 1.55, color: Colors.white70)),
           const SizedBox(height: 14),
-          TextField(controller: _answer, onChanged: (_) => setState(() => _correct = null),
-            decoration: const InputDecoration(hintText: 'Твой ответ', prefixIcon: Icon(Icons.edit_rounded)),
-            onSubmitted: (_) => _check()),
+          if (item.options.isEmpty)
+            TextField(controller: _answer, onChanged: (_) => setState(() => _correct = null),
+              decoration: const InputDecoration(hintText: 'Твой ответ', prefixIcon: Icon(Icons.edit_rounded)),
+              onSubmitted: (_) => _check())
+          else ...[
+            const Text('ВЫБЕРИ ОДИН ВАРИАНТ', style: TextStyle(
+              color: StudiaApp.cyan, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            ...item.options.map((option) => Padding(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: ChoiceChip(
+                label: Text(option, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                selected: _selectedChoice == option,
+                onSelected: (_) => setState(() { _selectedChoice = option; _correct = null; }),
+                selectedColor: StudiaApp.violet.withValues(alpha: .35),
+                side: BorderSide(color: _selectedChoice == option ? StudiaApp.cyan : Colors.white12),
+              ),
+            )),
+          ],
           const SizedBox(height: 10),
           SizedBox(width: double.infinity, child: FilledButton.icon(
             onPressed: _saving ? null : _check, icon: const Icon(Icons.fact_check_outlined),
@@ -126,6 +144,9 @@ class _SchoolExerciseBankScreenState extends State<SchoolExerciseBankScreen> {
     SchoolExerciseKind.wordProblem => 'Задача',
     SchoolExerciseKind.reverseProblem => 'Обратная',
     SchoolExerciseKind.concept => 'Понятие',
+    SchoolExerciseKind.multipleChoice => 'Выбор ответа',
+    SchoolExerciseKind.errorAnalysis => 'Найди ошибку',
+    SchoolExerciseKind.graphInterpretation => 'График',
   };
 
   Widget _panel(String title, String value, Color color) => Container(
