@@ -1,0 +1,13 @@
+name = "studia-ai-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-12-29"
+
+[vars]
+STUDIA_MODEL = "gpt-4.1-mini"
+# Configure ALLOWED_ORIGINS in Cloudflare Worker variables.
+# Store OPENAI_API_KEY with: wrangler secret put OPENAI_API_KEY
+
+[[ratelimits]]
+name = "STUDIA_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

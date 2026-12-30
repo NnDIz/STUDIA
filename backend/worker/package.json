@@ -1,0 +1,13 @@
+{
+  "name": "studia-ai-gateway",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "wrangler deploy --dry-run --outdir /tmp/studia-ai-gateway"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "wrangler": "^4.0.0"
+  }
+}

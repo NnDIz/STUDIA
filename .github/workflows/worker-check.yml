@@ -1,0 +1,29 @@
+name: AI Gateway CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/studia-workspace-v0-2
+    paths:
+      - "backend/worker/**"
+      - ".github/workflows/worker-check.yml"
+  pull_request:
+    paths:
+      - "backend/worker/**"
+      - ".github/workflows/worker-check.yml"
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - run: npm run check
+      - run: npm run build

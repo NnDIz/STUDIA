@@ -1,63 +1,83 @@
 # STUDIA
 
-**STUDIA** is a cross-platform study workspace designed for Windows, macOS, Linux, Android, iOS and the web.
+**STUDIA** — универсальный кроссплатформенный ИИ-помощник и решебник для учёбы: Windows, macOS, Linux, Android, iOS и Web.
 
-The goal is to bring subjects, explanations, problem solving, notes, assignments, exam preparation and study progress into one coherent application.
+Цель продукта — помогать разбираться с учебными задачами по разным дисциплинам: от математики и физики до программирования, языков, текстов, лабораторных и подготовки к экзаменам. Главный принцип — объяснять ход решения, а не только выдавать результат.
 
-## Technology
+## Основные разделы
 
-- Flutter / Dart — shared adaptive application UI.
-- C++20 — portable compute core for performance-sensitive algorithms.
-- SQLite — planned primary local database.
-- Provider-neutral AI gateway — planned AI integrations.
-- Platform secure storage — planned credential protection.
+- **Решить** — единое пространство для условия задачи, выбора дисциплины и формата помощи.
+- **Импорт** — загрузка фотографий, PDF с текстовым слоем и текстовых файлов с предпросмотром и редактированием.
+- **Предметы** — каталог направлений и специализированные инструменты (развивается).
+- **Библиотека** — формулы, определения и краткие справочные материалы.
+- **История** — локально сохранённые запросы с возможностью повторить или удалить.
 
-## Current status
+## Текущий статус
 
-**Foundation 0.1.0 — early development.**
+**STUDIA 1.1.0 — Mathematics, Physics, Electrical Engineering & Chemistry preview.**
 
-The current app shell includes:
-- Responsive desktop and mobile navigation.
-- Subject catalogue.
-- Solver screen scaffold (AI execution is not connected yet).
-- Planner and notes with local on-device persistence.
-- Initial C++20 core library.
-- CI workflow for Dart analysis/tests and C++ compilation.
+Уже реализовано:
+- Адаптивная навигация: боковая панель на широких экранах и нижняя панель на телефонах.
+- Solver Workspace с расширенным полем задания, счётчиком символов, выбором предмета и режима помощи.
+- Визуальная структура ответа: условие, метод и формулы, пошаговое объяснение, проверка и итог.
+- Клиент AI Gateway с потоковым выводом ответа и обработкой ошибок.
+- Импорт текстовых файлов (TXT, Markdown, CSV, JSON, LOG) с локальным чтением.
+- Извлечение текста из PDF на устройстве (до 30 страниц за один импорт).
+- Распознавание фотографий через защищённый серверный vision endpoint; API-ключ не попадает в приложение.
+- Предпросмотр и редактирование извлечённого текста перед переносом в решатель.
+- Серверный Cloudflare Worker-шлюз для OpenAI-совместимых API; ключ провайдера хранится только в Worker Secret.
+- Выбор предмета или автоопределение.
+- Выбор формата помощи: пошаговое решение, теория, проверка ответа, код, перевод/разбор текста, подготовка материала.
+- Поиск по каталогу с автоматическим раскрытием совпавших дисциплин и быстрым переносом выбранного задания в решатель.
+- Каталог дисциплин.
+- Начальная библиотека справочных карточек с поиском.
+- Локальная история запросов (до 100 записей) и повтор запроса.
+- Отдельная база полных решений: сохранение условия вместе с ответом, поиск, просмотр, копирование и удаление; хранится до 200 решений на устройстве.
+- Тёмная тема и адаптивные карточки.
 
-This is not a production release. AI solving, OCR, synchronization, SQLite migrations, native installers and App Store / Play Store packages are not implemented yet.
+**Важно: генерация ответов заработает после развёртывания AI Gateway и настройки серверного ключа.** Сам Worker и Flutter-клиент уже добавлены, но реальный адрес шлюза и ключ провайдера ещё не настроены в окружении. Не помещай ключ в Flutter, GitHub Pages или публичные GitHub Secrets, доступные сборке клиента. OCR фотографий подключён через AI Gateway. PDF с текстовым слоем импортируется локально; PDF-сканы без текстового слоя пока требуют отдельного OCR-прохода. Облачная синхронизация и аккаунты ещё не реализованы.
 
-## iPhone installation (PWA)
+## Предметные инструменты (0.7.0)
 
-The `Deploy STUDIA Web App` workflow builds the Flutter web client for GitHub Pages. Once hosting is available, open the deployed URL in **Safari on iPhone**, tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**. STUDIA will appear on the Home Screen with its own icon.
+В разделе «Предметы» доступно отдельное пространство быстрых расчётов, которые выполняются локально без AI Gateway:
 
-A private GitHub repository on the free GitHub plan cannot use GitHub Pages. The repository must either be made public (which exposes source code) or deployed to an external host that supports private repositories. Do not change repository visibility without the owner's approval.
+- **Математика:** решение линейного уравнения вида ax + b = c, включая случаи бесконечного числа решений и отсутствия решений; показываются преобразования и проверка подстановкой.
+- **Электротехника:** закон Ома для участка цепи — вычисление неизвестной величины U, I или R по двум известным значениям, с проверкой некорректных и неоднозначных случаев.
+- **Компьютерные сети:** расчёт IPv4-подсети по CIDR — адрес сети, маска, broadcast, диапазон адресов и количество адресов узлов; отдельно обработаны /31 и /32.
 
-The PWA is an installable web app, not a signed native iOS `.ipa`. Native iOS packaging requires Xcode on macOS and Apple signing; TestFlight / App Store distribution has additional Apple account requirements.
+Вычисления выполняются на устройстве. Для движков добавлены unit-тесты. В версии 0.8.0 математический набор расширен: квадратные уравнения с анализом дискриминанта, системы 2×2 методом Крамера, производные и первообразные многочленов. Коэффициенты многочлена вводятся от свободного члена к старшей степени. Инструменты не заменяют пошаговый AI-решатель для открытых задач.
 
-## Run locally
+## Технологии и архитектурные цели
 
-Install the Flutter stable SDK, then generate the native runner projects once:
+- Flutter / Dart — единый UI для desktop, mobile и web.
+- C++20 — переносимое ядро для вычислительных модулей, где оно действительно нужно.
+- SQLite — целевое локальное хранилище с миграциями.
+- Provider-neutral AI gateway — Cloudflare Worker с OpenAI-совместимым API и SSE streaming.
+- Platform secure storage — хранение ключей и секретов вне исходного кода.
+- Offline-first data layer и синхронизация — последующие этапы.
+
+## iPhone (PWA)
+
+Планируется публикация Flutter Web через GitHub Pages. После включения Pages и успешного деплоя открой сайт в Safari на iPhone → **Поделиться → На экран «Домой»**. Это устанавливаемая PWA, а не подписанный нативный .ipa.
+
+Репозиторий сейчас публичный, поэтому исходный код доступен. Не менять видимость репозитория без отдельного согласования.
+
+## Запуск локально
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d chrome
+```
+
+Для генерации платформенных runner-проектов при необходимости:
 
 ```bash
 flutter create --platforms=android,ios,windows,linux,macos,web .
-flutter pub get
-flutter run
 ```
 
-The generated platform folders contain the standard Flutter launchers; keep project-specific native changes small and documented.
-
-Build for a supported target after enabling that platform in your Flutter installation:
-
-```bash
-flutter build windows
-flutter build linux
-flutter build macos
-flutter build apk
-flutter build ios
-flutter build web
-```
-
-Some targets require their native toolchains (Visual Studio on Windows, Xcode on macOS, Android SDK for Android).
+Для сборки нужны соответствующие платформенные SDK: Visual Studio для Windows, Xcode для iOS/macOS, Android SDK для Android.
 
 ## Native core
 
@@ -66,4 +86,56 @@ cmake -S native/core -B build/native
 cmake --build build/native --config Release
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for boundaries and implementation status.
+См. docs/ARCHITECTURE.md.
+
+
+## Subject and task catalog
+
+STUDIA includes a searchable catalog grouped by learning area. It covers mathematics, physics, chemistry, electrical engineering, informatics, programming, algorithms, databases, computer networks, operating systems, system administration, computer architecture, electronics, robotics, languages, Russian, literature, history, social studies, geography, biology, philosophy, economics, laboratory work, practical assignments, reports, exam preparation, and text/document analysis.
+
+Each discipline contains a curated list of task types. Selecting a task prepares a subject-specific prompt in the solver. This is a catalog and prompt-preparation feature; it does not mean AI execution is connected yet.
+
+
+## AI Gateway setup
+
+See [backend/worker/README.md](backend/worker/README.md) for deployment, server-side secrets, allowed origins and rate-limit hardening. The Flutter client is built with `--dart-define=STUDIA_API_BASE_URL=https://YOUR-WORKER.workers.dev`. For GitHub Pages, add the repository variable `STUDIA_API_BASE_URL` under Settings → Secrets and variables → Actions → Variables; the deploy workflow passes it into the Web build. Until a Worker URL and provider secret are configured, the app keeps local request history and shows a clear setup message instead of pretending to solve tasks.
+
+
+## Импорт заданий
+
+В Solver можно открыть модуль импорта и загрузить:
+- Фотографию JPG, PNG или WebP — изображение отправляется в AI Gateway для извлечения текста.
+- PDF до 30 страниц с текстовым слоем — текст извлекается локально на устройстве.
+- TXT, Markdown, CSV, JSON и LOG — читаются локально без отправки файла на сервер.
+
+Перед переносом в Solver пользователь видит результат распознавания, может исправить его и только затем передать в решатель. Ограничения: файл до 12 МБ, изображение до 4 МБ, извлечённый текст до 28 000 символов. PDF-сканы без текстового слоя пока не распознаются автоматически; их страницы можно экспортировать в изображения и импортировать отдельно.
+
+
+### Physics tools (0.9)
+
+The local subject toolkit now includes uniformly accelerated motion, Newton's second law, kinetic energy, and momentum calculators. Inputs use SI units; each result includes the formula, substitution, and answer. These deterministic calculators run on-device and do not require an AI provider.
+
+
+### Electrical engineering tools (1.0)
+
+The local solver now includes electrical power (P = UI), equivalent resistance for series and parallel resistor networks, and a first-law-of-Kirchhoff node-current balance checker. Resistor values must be positive; branch-current magnitudes must be non-negative. Inputs are processed locally.
+
+
+### Chemistry tools (1.1)
+
+The local chemistry toolkit includes a molar-mass calculator with formula parsing (element symbols, integer subscripts and nested parentheses), amount-of-substance calculation (n = m / M), and solution mass fraction (ω = m(solute) / m(solution)). The built-in atomic-mass table covers common school-level elements; unsupported elements are reported explicitly rather than guessed. Inputs use grams and g/mol, and all calculations run locally.
+
+
+### Expanded college subject catalogue (1.2)
+
+The subject catalogue now includes dedicated entries for the user's college-style curriculum: Elements of Higher Mathematics, Fundamentals of Electrical Engineering, Information Technology, Hardware Architecture, Operating Systems and Environments, Engineering Computer Graphics, Professional Foreign Language, and Physical Education. Each entry contains topic areas and task types so it can be selected directly from the solver and searched in the Subjects workspace. Existing broad subjects remain available alongside these course-specific entries.
+
+
+### Mathematics and logic tools (1.5.0)
+
+The local subject toolkit now includes:
+- Trigonometric sine, cosine and tangent calculations with degree-to-radian conversion and undefined-angle validation.
+- 2D vector magnitude, addition, subtraction and scalar product.
+- Boolean truth tables for expressions with up to four variables, including NOT (!), AND (&), XOR (^) and OR (|), with parentheses and operator precedence.
+
+These tools return formulas, calculation steps and results locally. The truth-table parser validates expressions instead of silently accepting malformed input. Unit tests cover normal calculations and invalid inputs.
