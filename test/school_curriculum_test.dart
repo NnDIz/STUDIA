@@ -108,5 +108,21 @@ void main() {
     expect(selectedPrompt, contains('Арифметическая прогрессия'));
     expect(selectedPrompt, contains('Объяснить тему с нуля'));
   });
-}
+  testWidgets('offline lesson displays worked example and checks an answer',
+      (tester) async {
+    final lesson = SchoolLessonCatalog.find(7, 'Алгебра', 'Линейные уравнения')!;
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: SchoolLessonScreen(lesson: lesson),
+    ));
+    await tester.pumpAndSettle();
 
+    expect(find.text('РАЗОБРАННЫЙ ПРИМЕР'), findsOneWidget);
+    expect(find.text('ПРОВЕРЬ СЕБЯ'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '5');
+    await tester.tap(find.text('Проверить ответ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Верно! Отличная работа.'), findsOneWidget);
+  });
+
+}
