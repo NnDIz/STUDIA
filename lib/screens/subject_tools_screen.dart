@@ -36,6 +36,10 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   bool get _numberBase => _tool == 'ИТ · системы счисления';
   bool get _bandwidth => _tool == 'Аппаратная часть · пропускная способность памяти';
   bool get _psu => _tool == 'Аппаратная часть · мощность БП';
+  bool get _cache => _tool == 'Аппаратная часть · разбор адреса кэша';
+  bool get _capacitorNetwork => _tool == 'Электротехника · конденсаторы · последовательное' || _tool == 'Электротехника · конденсаторы · параллельное';
+  bool get _capacitorEnergy => _tool == 'Электротехника · энергия конденсатора';
+  bool get _rc => _tool == 'Электротехника · постоянная времени RC';
   bool get _matrix => _tool.startsWith('Математика · матрица');
   bool get _complex => _tool.startsWith('Математика · комплексные числа');
   bool get _trigonometry => _tool.startsWith('Математика · тригонометрия');
@@ -99,6 +103,15 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
       } else if (_complex) {
         final operation = _tool.endsWith('сложение') ? 'add' : _tool.endsWith('вычитание') ? 'subtract' : _tool.endsWith('умножение') ? 'multiply' : 'divide';
         result = ComplexNumberEngine.calculate(real1: _number(_a, 'Re z₁'), imaginary1: _number(_b, 'Im z₁'), real2: _number(_c, 'Re z₂'), imaginary2: _number(_a2, 'Im z₂'), operation: operation);
+      } else if (_cache) {
+        result = CacheAddressEngine.calculate(address: int.parse(_a.text), addressBits: int.parse(_b.text), cacheSizeBytes: int.parse(_c.text) * 1024, lineSizeBytes: int.parse(_a2.text), associativity: int.parse(_b2.text));
+      } else if (_capacitorNetwork) {
+        final values = _listNumbers(_poly, 'Ёмкости').map((v) => v / 1e6).toList();
+        result = CapacitorNetworkEngine.calculate(values, operation: _tool.endsWith('последовательное') ? 'series' : 'parallel');
+      } else if (_capacitorEnergy) {
+        result = CapacitorEnergyEngine.calculate(capacitanceFarads: _number(_a, 'C · мкФ') / 1e6, voltage: _number(_b, 'U · В'));
+      } else if (_rc) {
+        result = RcTimeConstantEngine.calculate(resistanceOhms: _number(_a, 'R · Ом'), capacitanceFarads: _number(_b, 'C · мкФ') / 1e6);
       } else if (_dataSize) {
         result = DataSizeEngine.calculate(bytes: _number(_a, 'байты'));
       } else if (_chemMolar) {
@@ -218,6 +231,11 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'Аппаратная часть · пропускная способность памяти', child: Text('Аппаратная часть · пропускная способность памяти')),
               DropdownMenuItem(value: 'Аппаратная часть · мощность БП', child: Text('Аппаратная часть · оценка мощности БП')),
               DropdownMenuItem(value: 'Аппаратная часть · объём данных', child: Text('Аппаратная часть · единицы объёма данных')),
+              DropdownMenuItem(value: 'Аппаратная часть · разбор адреса кэша', child: Text('Архитектура · разбор адреса кэш-памяти')),
+              DropdownMenuItem(value: 'Электротехника · конденсаторы · последовательное', child: Text('Электротехника · конденсаторы последовательно')),
+              DropdownMenuItem(value: 'Электротехника · конденсаторы · параллельное', child: Text('Электротехника · конденсаторы параллельно')),
+              DropdownMenuItem(value: 'Электротехника · энергия конденсатора', child: Text('Электротехника · энергия конденсатора')),
+              DropdownMenuItem(value: 'Электротехника · постоянная времени RC', child: Text('Электротехника · постоянная времени RC')),
               DropdownMenuItem(value: 'Химия · молярная масса', child: Text('Химия · молярная масса вещества')),
               DropdownMenuItem(value: 'Химия · количество вещества', child: Text('Химия · количество вещества')),
               DropdownMenuItem(value: 'Химия · массовая доля раствора', child: Text('Химия · массовая доля раствора')),
@@ -250,6 +268,20 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
             const Text('Коэффициенты от свободного члена к старшей степени', style: TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 10),
             _field(_poly, 'Например: 1, 2, 3', numeric: false),
+          ] else if (_cache) ...[
+            const Text('Параметры кэша и адрес в десятичном виде', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'Адрес')), const SizedBox(width: 8), Expanded(child: _field(_b, 'Бит адреса'))]),
+            const SizedBox(height: 8),
+            Row(children: [Expanded(child: _field(_c, 'Кэш · КиБ')), const SizedBox(width: 8), Expanded(child: _field(_a2, 'Строка · байт')), const SizedBox(width: 8), Expanded(child: _field(_b2, 'Ways'))]),
+          ] else if (_capacitorNetwork) ...[
+            const Text('Ёмкости конденсаторов через запятую (мкФ)', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _field(_poly, 'Например: 10, 20, 30', numeric: false),
+          ] else if (_capacitorEnergy || _rc) ...[
+            Text(_rc ? 'Сопротивление и ёмкость RC-цепи' : 'Ёмкость и напряжение на конденсаторе', style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, _rc ? 'R · Ом' : 'C · мкФ')), const SizedBox(width: 8), Expanded(child: _field(_b, _rc ? 'C · мкФ' : 'U · В'))]),
           ] else if (_trigonometry) ...[
             const Text('Введи угол в градусах', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
