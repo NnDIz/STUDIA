@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/school_lesson_catalog.dart';
+import '../data/school_progress_store.dart';
 import '../studia_app.dart';
 
 class SchoolLessonScreen extends StatefulWidget {
@@ -13,6 +14,7 @@ class SchoolLessonScreen extends StatefulWidget {
 class _SchoolLessonScreenState extends State<SchoolLessonScreen> {
   final _answer = TextEditingController();
   bool? _correct;
+  bool _savingProgress = false;
 
   @override
   void dispose() {
@@ -137,9 +139,9 @@ class _SchoolLessonScreenState extends State<SchoolLessonScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: _check,
+                    onPressed: _savingProgress ? null : _check,
                     icon: const Icon(Icons.check_circle_outline_rounded),
-                    label: const Text('Проверить ответ'),
+                    label: Text(_savingProgress ? 'Сохраняем результат…' : 'Проверить ответ'),
                   ),
                 ),
                 if (_correct != null) ...[
@@ -206,8 +208,19 @@ class _SchoolLessonScreenState extends State<SchoolLessonScreen> {
     ),
   );
 
-  void _check() {
-    if (_answer.text.trim().isEmpty) return;
-    setState(() => _correct = SchoolLessonCatalog.checkAnswer(widget.lesson, _answer.text));
+  Future<void> _check() async {
+    if (_answer.text.trim().isEmpty || _savingProgress) return;
+    final correct = SchoolLessonCatalog.checkAnswer(widget.lesson, _answer.text);
+    setState(() {
+      _correct = correct;
+      _savingProgress = true;
+    });
+    try {
+      await SchoolProgressStore.recordAttempt(widget.lesson, correct: correct);
+    } catch (_) {
+      // Keep the lesson usable even if local storage is temporarily unavailable.
+    } finally {
+      if (mounted) setState(() => _savingProgress = false);
+    }
   }
 }
