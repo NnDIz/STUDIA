@@ -75,3 +75,8 @@ Not implemented:
 3. The Worker sends a streaming chat-completion request using `OPENAI_API_KEY` and `STUDIA_MODEL` secrets/variables.
 4. Provider deltas are converted to a small STUDIA SSE protocol and rendered incrementally in the solver screen.
 5. Provider keys are never returned to the client. Before public launch, configure edge rate limits, usage budgets and authenticated sessions.
+
+
+## Physics engines — 0.9
+
+`KinematicsEngine`, `NewtonSecondLawEngine`, `WorkEnergyEngine`, and `MomentumEngine` provide deterministic SI-unit calculations. They return the shared `SubjectEngineResult` shape with a formula-oriented solution trace. The subject tools screen routes each physics tool to its dedicated engine; no physics calculation depends on the AI gateway.
