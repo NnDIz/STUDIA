@@ -479,3 +479,79 @@ class ElectricalEnergyEngine {
     notes: const ['Предполагается постоянная мощность на всём интервале времени.']);
   }
 }
+
+
+class Matrix2x2Engine {
+  static SubjectEngineResult calculate(String input, {required String operation}) {
+    final rows = input.trim().split(';');
+    if (rows.length != 2) throw ArgumentError('Введи две строки матрицы через точку с запятой: 1, 2; 3, 4.');
+    final matrix = rows.map((row) => row.split(',').map((v) => double.tryParse(v.trim().replaceAll(',', '.'))).toList()).toList();
+    if (matrix.any((row) => row.length != 2 || row.any((v) => v == null || !v.isFinite))) {
+      throw ArgumentError('Матрица должна содержать ровно четыре конечных числа: a, b; c, d.');
+    }
+    final a = matrix[0][0]!, b = matrix[0][1]!, c = matrix[1][0]!, d = matrix[1][1]!;
+    final determinant = a * d - b * c;
+    if (operation == 'determinant') {
+      return SubjectEngineResult(title: 'Определитель матрицы 2×2', steps: [
+        'Матрица: [[${_n(a)}, ${_n(b)}], [${_n(c)}, ${_n(d)}]].',
+        'Для матрицы 2×2: det(A) = ad − bc.',
+        'Подставляем: ${_n(a)} × ${_n(d)} − ${_n(b)} × ${_n(c)} = ${_n(determinant)}.',
+      ], answer: 'det(A) = ${_n(determinant)}');
+    }
+    if (operation == 'inverse') {
+      if (determinant == 0) throw ArgumentError('Обратной матрицы не существует: определитель равен нулю.');
+      final values = [d / determinant, -b / determinant, -c / determinant, a / determinant];
+      return SubjectEngineResult(title: 'Обратная матрица 2×2', steps: [
+        'Сначала находим определитель: det(A) = ad − bc = ${_n(determinant)}.',
+        'Формула: A⁻¹ = 1/det(A) × [[d, −b], [−c, a]].',
+        'Подставляем элементы и делим каждый на определитель.',
+      ], answer: 'A⁻¹ = [[${_n(values[0])}, ${_n(values[1])}], [${_n(values[2])}, ${_n(values[3])}]]');
+    }
+    throw ArgumentError('Неизвестная операция с матрицей.');
+  }
+}
+
+class ComplexNumberEngine {
+  static SubjectEngineResult calculate({required double real1, required double imaginary1, required double real2, required double imaginary2, required String operation}) {
+    if (![real1, imaginary1, real2, imaginary2].every((v) => v.isFinite)) throw ArgumentError('Все части комплексных чисел должны быть конечными.');
+    final a = real1, b = imaginary1, c = real2, d = imaginary2;
+    late final double real, imaginary;
+    late final String formula, symbol;
+    switch (operation) {
+      case 'add':
+        real = a + c; imaginary = b + d; formula = '(a + c) + (b + d)i'; symbol = 'сложение';
+      case 'subtract':
+        real = a - c; imaginary = b - d; formula = '(a − c) + (b − d)i'; symbol = 'вычитание';
+      case 'multiply':
+        real = a * c - b * d; imaginary = a * d + b * c; formula = '(ac − bd) + (ad + bc)i'; symbol = 'умножение';
+      case 'divide':
+        final denominator = c * c + d * d;
+        if (denominator == 0) throw ArgumentError('Деление на ноль: второе комплексное число равно 0 + 0i.');
+        real = (a * c + b * d) / denominator;
+        imaginary = (b * c - a * d) / denominator;
+        formula = '((ac + bd) / (c² + d²)) + ((bc − ad) / (c² + d²))i'; symbol = 'деление';
+      default:
+        throw ArgumentError('Неизвестная операция с комплексными числами.');
+    }
+    final sign = imaginary < 0 ? ' − ' : ' + ';
+    return SubjectEngineResult(title: 'Комплексные числа: $symbol', steps: [
+      'Первое число: z₁ = ${_n(a)} + (${_n(b)})i.',
+      'Второе число: z₂ = ${_n(c)} + (${_n(d)})i.',
+      'Используем формулу: $formula.',
+      'Вычисляем действительную и мнимую части отдельно.',
+    ], answer: 'z = ${_n(real)}$sign${_n(imaginary.abs())}i');
+  }
+}
+
+class DataSizeEngine {
+  static SubjectEngineResult calculate({required double bytes}) {
+    if (!bytes.isFinite || bytes < 0) throw ArgumentError('Объём данных должен быть конечным и неотрицательным.');
+    String fmt(double value) => _n(value);
+    return SubjectEngineResult(title: 'Единицы измерения объёма данных', steps: [
+      'Исходный объём: ${fmt(bytes)} байт.',
+      'Десятичные единицы: 1 kB = 1000 B, 1 MB = 1000 kB, 1 GB = 1000 MB.',
+      'Двоичные единицы: 1 KiB = 1024 B, 1 MiB = 1024 KiB, 1 GiB = 1024 MiB.',
+    ], answer: '${fmt(bytes)} B\n${fmt(bytes / 1000)} kB · ${fmt(bytes / 1000000)} MB · ${fmt(bytes / 1000000000)} GB\n${fmt(bytes / 1024)} KiB · ${fmt(bytes / 1048576)} MiB · ${fmt(bytes / 1073741824)} GiB',
+    notes: const ['kB/MB/GB — десятичные единицы SI; KiB/MiB/GiB — двоичные единицы IEC. В характеристиках накопителей обычно используют десятичные GB, а операционные системы могут показывать двоичные величины.']);
+  }
+}
