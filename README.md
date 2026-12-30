@@ -194,6 +194,6 @@ Each prepared lesson contains:
 - Local answer checking against accepted answer formats.
 - Feedback and an explanation after checking.
 
-The initial lesson set covers representative topics in grades 1, 3, 5, 6, 7, 8, 9, 10 and 11, including arithmetic, multiplication, fractions, proportions, equations, Pythagorean theorem, Ohm's law, quadratic equations, derivatives and definite integrals. This is a starter library, not complete coverage of every topic yet. Other topics continue to use the grade-aware solver workflow.
+The initial lesson set contains at least one prepared mathematics or science lesson for every grade from 1 through 11, including arithmetic, multiplication, fractions, proportions, equations, speed/distance/time, Pythagorean theorem, Ohm's law, quadratic equations, derivatives and definite integrals. This is a starter library, not complete coverage of every topic yet. Other topics continue to use the grade-aware solver workflow.
 
 The prepared lessons work without an AI provider. Free-form answer evaluation, personalized progress tracking and a complete lesson library remain future work.
