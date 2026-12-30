@@ -555,3 +555,159 @@ class DataSizeEngine {
     notes: const ['kB/MB/GB — десятичные единицы SI; KiB/MiB/GiB — двоичные единицы IEC. В характеристиках накопителей обычно используют десятичные GB, а операционные системы могут показывать двоичные величины.']);
   }
 }
+
+
+class TrigonometryEngine {
+  static SubjectEngineResult calculate({required double angleDegrees, required String operation}) {
+    if (!angleDegrees.isFinite) throw ArgumentError('Угол должен быть конечным числом.');
+    final r = angleDegrees * 3.141592653589793 / 180;
+    final s = _sin(r), c = _cos(r);
+    late final double value;
+    late final String label;
+    switch (operation) {
+      case 'sin': value = s; label = 'sin'; break;
+      case 'cos': value = c; label = 'cos'; break;
+      case 'tan':
+        if (c.abs() < 1e-12) throw ArgumentError('Тангенс не определён для этого угла.');
+        value = s / c; label = 'tg'; break;
+      default: throw ArgumentError('Неизвестная тригонометрическая функция.');
+    }
+    return SubjectEngineResult(title: 'Тригонометрия: $label', steps: [
+      'Переводим градусы в радианы: α = $angleDegrees × π / 180 = ${_n(r)} рад.',
+      'Вычисляем значение функции $label для угла α.',
+    ], answer: '$label($angleDegrees°) = ${_n(value)}',
+      notes: const ['Угол вводится в градусах. Результат округляется только для отображения.']);
+  }
+  static double _sin(double x) {
+    x %= 6.283185307179586;
+    var term = x, sum = x;
+    for (var n = 1; n <= 14; n++) { term *= -x * x / ((2*n)*(2*n+1)); sum += term; }
+    return sum;
+  }
+  static double _cos(double x) {
+    x %= 6.283185307179586;
+    var term = 1.0, sum = 1.0;
+    for (var n = 1; n <= 14; n++) { term *= -x * x / ((2*n-1)*(2*n)); sum += term; }
+    return sum;
+  }
+}
+
+class Vector2DEngine {
+  static SubjectEngineResult calculate(String input, {required String operation}) {
+    final rows = input.trim().split(';');
+    List<double> parse(String row) {
+      final v = row.split(',').map((x) => double.tryParse(x.trim())).toList();
+      if (v.length != 2 || v.any((x) => x == null || !x.isFinite)) {
+        throw ArgumentError('Каждый вектор должен содержать два числа: x, y.');
+      }
+      return v.cast<double>();
+    }
+    final one = operation == 'magnitude';
+    if (rows.length != (one ? 1 : 2)) {
+      throw ArgumentError(one ? 'Введи один вектор: x, y.' : 'Введи два вектора: x₁, y₁; x₂, y₂.');
+    }
+    final a = parse(rows[0]), x = a[0], y = a[1];
+    if (one) {
+      final length = _sqrt(x*x + y*y);
+      return SubjectEngineResult(title: 'Длина вектора', steps: [
+        'Формула: |a| = √(x² + y²).',
+        '|a| = √(${_n(x*x)} + ${_n(y*y)}) = √${_n(x*x+y*y)}.',
+      ], answer: '|a| = ${_n(length)}');
+    }
+    final b = parse(rows[1]), u = b[0], v = b[1];
+    switch (operation) {
+      case 'add':
+        return SubjectEngineResult(title: 'Сумма векторов', steps: [
+          'Складываем соответствующие координаты.',
+          '(${_n(x)} + ${_n(u)}; ${_n(y)} + ${_n(v)}).',
+        ], answer: 'a + b = (${_n(x+u)}; ${_n(y+v)})');
+      case 'subtract':
+        return SubjectEngineResult(title: 'Разность векторов', steps: [
+          'Вычитаем соответствующие координаты.',
+          '(${_n(x)} − ${_n(u)}; ${_n(y)} − ${_n(v)}).',
+        ], answer: 'a − b = (${_n(x-u)}; ${_n(y-v)})');
+      case 'dot':
+        return SubjectEngineResult(title: 'Скалярное произведение', steps: [
+          'Формула: a · b = x₁x₂ + y₁y₂.',
+          'Подставляем координаты и складываем произведения.',
+        ], answer: 'a · b = ${_n(x*u+y*v)}');
+      default: throw ArgumentError('Неизвестная операция с векторами.');
+    }
+  }
+  static double _sqrt(double n) {
+    if (n == 0) return 0;
+    var x = n > 1 ? n : 1.0;
+    for (var i = 0; i < 30; i++) { x = (x + n/x)/2; }
+    return x;
+  }
+}
+
+class LogicTruthTableEngine {
+  static SubjectEngineResult generate(String expression) {
+    final source = expression.replaceAll(' ', '').toUpperCase();
+    if (source.isEmpty) throw ArgumentError('Введи логическое выражение.');
+    final variables = source.split('').where((c) => RegExp(r'^[A-Z]$').hasMatch(c)).toSet().toList()..sort();
+    if (variables.isEmpty || variables.length > 4) throw ArgumentError('Используй от 1 до 4 переменных A–Z.');
+    if (source.split('').any((c) => !RegExp(r'^[A-Z!&|^()]$').hasMatch(c))) {
+      throw ArgumentError('Допустимы переменные A–Z, скобки и операции !, &, |, ^.');
+    }
+    final rows = <String>[];
+    for (var mask = 0; mask < (1 << variables.length); mask++) {
+      final values = <String, bool>{};
+      for (var i = 0; i < variables.length; i++) {
+        values[variables[i]] = (mask & (1 << (variables.length-i-1))) != 0;
+      }
+      final result = _BooleanParser(source, values).parse();
+      rows.add('${variables.map((v) => values[v]! ? '1' : '0').join(' | ')} | ${result ? '1' : '0'}');
+    }
+    return SubjectEngineResult(title: 'Таблица истинности', steps: [
+      'Переменные: ${variables.join(', ')}.',
+      'Приоритет: ! (НЕ), & (И), ^ (исключающее ИЛИ), | (ИЛИ).',
+      'Перебираем все ${1 << variables.length} возможных набора значений.',
+    ], answer: '${variables.join(' | ')} | F\n${rows.join('\n')}',
+      notes: const ['1 — истина, 0 — ложь. Поддерживаются выражения максимум с четырьмя переменными.']);
+  }
+}
+
+class _BooleanParser {
+  _BooleanParser(this.source, this.values);
+  final String source;
+  final Map<String, bool> values;
+  int index = 0;
+  bool parse() {
+    final value = _or();
+    if (index != source.length) throw ArgumentError('Проверь скобки и расположение операторов.');
+    return value;
+  }
+  bool _or() {
+    var value = _xor();
+    while (_take('|')) { value = value | _xor(); }
+    return value;
+  }
+  bool _xor() {
+    var value = _and();
+    while (_take('^')) { value = value ^ _and(); }
+    return value;
+  }
+  bool _and() {
+    var value = _unary();
+    while (_take('&')) { value = value & _unary(); }
+    return value;
+  }
+  bool _unary() {
+    if (_take('!')) return !_unary();
+    if (_take('(')) {
+      final value = _or();
+      if (!_take(')')) throw ArgumentError('Не закрыта круглая скобка.');
+      return value;
+    }
+    if (index >= source.length) throw ArgumentError('Не хватает переменной.');
+    final token = source[index++];
+    if (!values.containsKey(token)) throw ArgumentError('Ожидалась переменная A–Z.');
+    return values[token]!;
+  }
+  bool _take(String token) {
+    if (index < source.length && source[index] == token) { index++; return true; }
+    return false;
+  }
+}
