@@ -200,7 +200,7 @@ class _SchoolLearningScreenState extends State<SchoolLearningScreen> {
                 trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 13, color: Colors.white38),
                 onTap: () {
                   Navigator.pop(context);
-                  widget.onTaskSelected(subject, 'Тема: $topic. Формат: $mode.');
+                  _start(subject, topic, mode);
                 },
               ),
             )),
