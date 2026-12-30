@@ -138,4 +138,18 @@ void main() {
     });
   });
 
+  group('IT and hardware calculation engines', () {
+    test('converts binary to hexadecimal', () => expect(NumberBaseEngine.convert('11111111', fromBase: 2, toBase: 16).answer, contains('FF')));
+    test('rejects digits outside the selected base', () => expect(() => NumberBaseEngine.convert('102', fromBase: 2, toBase: 10), throwsArgumentError));
+    test('calculates dual-channel DDR4-3200 bandwidth', () => expect(MemoryBandwidthEngine.calculate(transferRateMt: 3200, channels: 2, busWidthBits: 64).answer, contains('51.2 ГБ/с')));
+    test('estimates PSU capacity with headroom', () => expect(PowerSupplyEngine.calculate(cpuWatts: 125, gpuWatts: 250, otherWatts: 75).answer, contains('585 Вт')));
+  });
+  group('Additional electrical engineering engines', () {
+    test('calculates voltage divider', () => expect(VoltageDividerEngine.calculate(inputVoltage: 12, upperResistance: 1000, lowerResistance: 1000).answer, contains('Uвых = 6 В')));
+    test('calculates energy in kWh', () => expect(ElectricalEnergyEngine.calculate(powerWatts: 100, timeHours: 10).answer, contains('1 кВт·ч')));
+    test('rejects invalid values', () {
+      expect(() => VoltageDividerEngine.calculate(inputVoltage: 12, upperResistance: 0, lowerResistance: 100), throwsArgumentError);
+      expect(() => ElectricalEnergyEngine.calculate(powerWatts: -1, timeHours: 2), throwsArgumentError);
+    });
+  });
 }
