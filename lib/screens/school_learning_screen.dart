@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/school_curriculum.dart';
+import '../data/school_lesson_catalog.dart';
+import 'school_lesson_screen.dart';
 import '../studia_app.dart';
 
 class SchoolLearningScreen extends StatefulWidget {
@@ -175,6 +177,7 @@ class _SchoolLearningScreenState extends State<SchoolLearningScreen> {
   }
 
   Future<void> _showLearningModes(String subject, String topic) async {
+    final lesson = SchoolLessonCatalog.find(_grade, subject, topic);
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF171D33),
@@ -187,6 +190,25 @@ class _SchoolLearningScreenState extends State<SchoolLearningScreen> {
             const SizedBox(height: 5),
             Text(topic, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 14),
+            if (lesson != null) ...[
+              Material(
+                color: const Color(0xFF173B3D),
+                borderRadius: BorderRadius.circular(13),
+                child: ListTile(
+                  leading: const Icon(Icons.menu_book_rounded, color: StudiaApp.cyan),
+                  title: const Text('Открыть готовый урок', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                  subtitle: const Text('Теория, пример и проверка ответа · работает офлайн', style: TextStyle(fontSize: 10, color: Colors.white60)),
+                  trailing: const Icon(Icons.arrow_forward_rounded, color: StudiaApp.cyan),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.of(this.context).push(MaterialPageRoute(
+                      builder: (_) => SchoolLessonScreen(lesson: lesson),
+                    ));
+                  },
+                ),
+              ),
+              const SizedBox(height: 13),
+            ],
             const Text('ЧЕМ ЗАНЯТЬСЯ?', style: TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             ...SchoolCurriculum.taskModes.map((mode) => Padding(
