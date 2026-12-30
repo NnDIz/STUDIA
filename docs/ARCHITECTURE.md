@@ -50,7 +50,7 @@ Planner and focus-timer functionality is outside the core product scope.
 - Version persistent schemas and provide migrations.
 - Keep core workflows usable on narrow phone screens and with keyboard navigation on desktop.
 
-## Current preview (0.5 direction)
+## Deterministic subject engines (0.7.0)\n\nThe Flutter client includes local calculation engines for linear equations, Ohm's law and IPv4 CIDR subnet analysis. They return structured results (steps, answer and notes), validate input and are covered by unit tests. These tools must remain deterministic and offline; AI is reserved for open-ended explanations and tasks.\n\n## Current preview (0.7 direction)
 
 Implemented:
 - Adaptive desktop/mobile navigation around the four product modules.
