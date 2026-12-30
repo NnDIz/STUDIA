@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// Deterministic subject tools. These calculations run locally and do not require AI.
 class SubjectEngineResult {
   const SubjectEngineResult({required this.title, required this.steps, required this.answer, this.notes = const []});
@@ -561,7 +563,7 @@ class TrigonometryEngine {
   static SubjectEngineResult calculate({required double angleDegrees, required String operation}) {
     if (!angleDegrees.isFinite) throw ArgumentError('Угол должен быть конечным числом.');
     final r = angleDegrees * 3.141592653589793 / 180;
-    final s = _sin(r), c = _cos(r);
+    final s = math.sin(r), c = math.cos(r);
     late final double value;
     late final String label;
     switch (operation) {
@@ -578,18 +580,7 @@ class TrigonometryEngine {
     ], answer: '$label($angleDegrees°) = ${_n(value)}',
       notes: const ['Угол вводится в градусах. Результат округляется только для отображения.']);
   }
-  static double _sin(double x) {
-    x %= 6.283185307179586;
-    var term = x, sum = x;
-    for (var n = 1; n <= 14; n++) { term *= -x * x / ((2*n)*(2*n+1)); sum += term; }
-    return sum;
-  }
-  static double _cos(double x) {
-    x %= 6.283185307179586;
-    var term = 1.0, sum = 1.0;
-    for (var n = 1; n <= 14; n++) { term *= -x * x / ((2*n-1)*(2*n)); sum += term; }
-    return sum;
-  }
+
 }
 
 class Vector2DEngine {
@@ -608,7 +599,7 @@ class Vector2DEngine {
     }
     final a = parse(rows[0]), x = a[0], y = a[1];
     if (one) {
-      final length = _sqrt(x*x + y*y);
+      final length = math.sqrt(x*x + y*y);
       return SubjectEngineResult(title: 'Длина вектора', steps: [
         'Формула: |a| = √(x² + y²).',
         '|a| = √(${_n(x*x)} + ${_n(y*y)}) = √${_n(x*x+y*y)}.',
@@ -634,12 +625,7 @@ class Vector2DEngine {
       default: throw ArgumentError('Неизвестная операция с векторами.');
     }
   }
-  static double _sqrt(double n) {
-    if (n == 0) return 0;
-    var x = n > 1 ? n : 1.0;
-    for (var i = 0; i < 30; i++) { x = (x + n/x)/2; }
-    return x;
-  }
+
 }
 
 class LogicTruthTableEngine {
