@@ -68,4 +68,25 @@ void main() {
     });
   });
 
+
+  group('Physics engines', () {
+    test('calculates uniformly accelerated motion', () {
+      final result = KinematicsEngine.calculate(initialVelocity: 2, acceleration: 3, time: 4);
+      expect(result.answer, 'Скорость: 14 м/с; перемещение: 32 м.');
+    });
+    test('calculates Newton force', () {
+      expect(NewtonSecondLawEngine.calculate(mass: 5, acceleration: 2).answer, 'F = 10 Н');
+    });
+    test('calculates kinetic energy', () {
+      expect(WorkEnergyEngine.calculate(mass: 2, velocity: 3).answer, 'Eₖ = 9 Дж');
+    });
+    test('calculates signed momentum', () {
+      expect(MomentumEngine.calculate(mass: 2, velocity: -3).answer, 'p = -6 кг·м/с');
+    });
+    test('rejects negative mass and negative time', () {
+      expect(() => NewtonSecondLawEngine.calculate(mass: -1, acceleration: 2), throwsArgumentError);
+      expect(() => KinematicsEngine.calculate(initialVelocity: 0, acceleration: 1, time: -1), throwsArgumentError);
+    });
+  });
+
 }
