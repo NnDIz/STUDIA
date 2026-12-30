@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studia/data/school_curriculum.dart';
+import 'package:studia/data/school_curriculum.dart';\nimport 'package:studia/data/school_lesson_catalog.dart';\nimport 'package:studia/screens/school_lesson_screen.dart';
 import 'package:studia/screens/school_learning_screen.dart';
 
 void main() {
+  group('SchoolLessonCatalog', () {
+    test('finds curated lessons for representative grades', () {
+      expect(SchoolLessonCatalog.find(1, 'Математика', 'Сложение и вычитание до 10'), isNotNull);
+      expect(SchoolLessonCatalog.find(5, 'Математика', 'Сложение и вычитание дробей'), isNotNull);
+      expect(SchoolLessonCatalog.find(8, 'Физика', 'Закон Ома'), isNotNull);
+      expect(SchoolLessonCatalog.find(11, 'Алгебра и начала математического анализа', 'Первообразная и интеграл'), isNotNull);
+    });
+
+    test('checks equivalent numeric and fraction answer formats', () {
+      final lesson = SchoolLessonCatalog.find(5, 'Математика', 'Сложение и вычитание дробей')!;
+      expect(SchoolLessonCatalog.checkAnswer(lesson, '1/2'), isTrue);
+      expect(SchoolLessonCatalog.checkAnswer(lesson, '0,5'), isTrue);
+      expect(SchoolLessonCatalog.checkAnswer(lesson, '2/3'), isFalse);
+      expect(SchoolLessonCatalog.checkAnswer(lesson, '  '), isFalse);
+    });
+  });
+
   group('SchoolCurriculum', () {
     test('provides subjects and topics for every grade 1 through 11', () {
       for (var grade = 1; grade <= 11; grade++) {
@@ -90,3 +107,4 @@ void main() {
     expect(selectedPrompt, contains('Объяснить тему с нуля'));
   });
 }
+
