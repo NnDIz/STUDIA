@@ -250,3 +250,57 @@ class MomentumEngine {
     return SubjectEngineResult(title: 'Импульс тела', steps: ['Формула: p = mv.', 'Подставляем: p = ${_n(mass)} × ${_n(velocity)}.', 'Знак импульса совпадает с направлением скорости.'], answer: 'p = ${_n(momentum)} кг·м/с', notes: const ['Масса — кг, скорость — м/с.']);
   }
 }
+
+class ElectricalPowerEngine {
+  static SubjectEngineResult calculate({required double voltage, required double current}) {
+    if (![voltage, current].every((v) => v.isFinite)) throw ArgumentError('Напряжение и ток должны быть конечными числами.');
+    final power = voltage * current;
+    return SubjectEngineResult(title: 'Электрическая мощность', steps: [
+      'Используем формулу мощности: P = UI.',
+      'Подставляем: P = ${_n(voltage)} × ${_n(current)}.',
+      'Вычисляем потребляемую или отдаваемую мощность.',
+    ], answer: 'P = ${_n(power)} Вт', notes: const ['Для постоянного тока и активной нагрузки. Для переменного тока с реактивной составляющей нужен коэффициент мощности.']);
+  }
+}
+
+class ResistorNetworkEngine {
+  static SubjectEngineResult series(List<double> resistances) => _calculate(resistances, true);
+  static SubjectEngineResult parallel(List<double> resistances) => _calculate(resistances, false);
+
+  static SubjectEngineResult _calculate(List<double> resistances, bool isSeries) {
+    if (resistances.length < 2 || !resistances.every((r) => r.isFinite && r > 0)) {
+      throw ArgumentError('Укажи не менее двух положительных сопротивлений через запятую.');
+    }
+    final result = isSeries
+        ? resistances.reduce((a, b) => a + b)
+        : 1 / resistances.map((r) => 1 / r).reduce((a, b) => a + b);
+    final formula = isSeries ? 'Rобщ = R₁ + R₂ + … + Rₙ' : '1/Rобщ = 1/R₁ + 1/R₂ + … + 1/Rₙ';
+    final substitution = isSeries
+        ? resistances.map(_n).join(' + ')
+        : resistances.map((r) => '1/${_n(r)}').join(' + ');
+    return SubjectEngineResult(title: isSeries ? 'Последовательное соединение' : 'Параллельное соединение', steps: [
+      'Формула: $formula.',
+      isSeries ? 'Подставляем: Rобщ = $substitution.' : 'Подставляем: 1/Rобщ = $substitution.',
+      'Эквивалентное сопротивление рассчитано.',
+    ], answer: 'Rобщ = ${_n(result)} Ом', notes: [isSeries ? 'При последовательном соединении ток одинаков во всех элементах.' : 'При параллельном соединении напряжение одинаково на всех ветвях.']);
+  }
+}
+
+class KirchhoffCurrentEngine {
+  static SubjectEngineResult calculate({required List<double> entering, required List<double> leaving}) {
+    if (entering.isEmpty || leaving.isEmpty ||
+        ![...entering, ...leaving].every((v) => v.isFinite && v >= 0)) {
+      throw ArgumentError('Укажи положительные или нулевые токи входящих и выходящих ветвей.');
+    }
+    final inTotal = entering.fold<double>(0, (sum, value) => sum + value);
+    final outTotal = leaving.fold<double>(0, (sum, value) => sum + value);
+    final difference = inTotal - outTotal;
+    return SubjectEngineResult(title: 'Первый закон Кирхгофа', steps: [
+      'Закон узла: сумма входящих токов равна сумме выходящих.',
+      'ΣIвх = ${entering.map(_n).join(' + ')} = ${_n(inTotal)} А.',
+      'ΣIвых = ${leaving.map(_n).join(' + ')} = ${_n(outTotal)} А.',
+      'Невязка: ΣIвх − ΣIвых = ${_n(difference)} А.',
+    ], answer: difference.abs() < 1e-9 ? 'Баланс соблюдён: токи равны.' : 'Баланс не соблюдён: разница ${_n(difference.abs())} А.',
+    notes: const ['Проверь направления токов и полноту списка ветвей.']);
+  }
+}
