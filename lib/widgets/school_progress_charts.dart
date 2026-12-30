@@ -222,7 +222,7 @@ class _BarPainter extends CustomPainter {
     }
     final slot = chartWidth / values.length;
     for (var i = 0; i < values.length; i++) {
-      final barWidth = math.min(20.0, slot * .48);
+      final barWidth = math.min(20.0, slot * .48).toDouble();
       final height = chartHeight * values[i] / maxValue;
       final rect = RRect.fromRectAndRadius(
         Rect.fromLTWH(left + slot * i + (slot - barWidth) / 2, top + chartHeight - height, barWidth, height),
@@ -350,7 +350,7 @@ class _GradePainter extends CustomPainter {
     }
     for (var i = 0; i < grades.length; i++) {
       final stat = grades[i];
-      final width = math.min(12.0, slot * .65);
+      final width = math.min(12.0, slot * .65).toDouble();
       final height = chartHeight * stat.progress;
       final x = left + slot * i + (slot - width) / 2;
       canvas.drawRRect(
