@@ -27,6 +27,11 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
 
   bool get _math => _tool == 'Математика · линейное уравнение';
   bool get _ohm => _tool.startsWith('Электротехника');
+  bool get _kinematics => _tool.startsWith('Физика · кинематика');
+  bool get _newton => _tool.startsWith('Физика · второй закон');
+  bool get _energy => _tool.startsWith('Физика · кинетическая энергия');
+  bool get _momentum => _tool.startsWith('Физика · импульс');
+  bool get _physics => _kinematics || _newton || _energy || _momentum;
   bool get _quadratic => _tool.startsWith('Математика · квадратное');
   bool get _system => _tool.startsWith('Математика · система');
   bool get _polynomial => _tool.startsWith('Математика · производная') || _tool.startsWith('Математика · интеграл');
@@ -57,6 +62,14 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
         if (coefficients.isEmpty || coefficients.any((v) => v == null || !v.isFinite)) throw ArgumentError('Введи коэффициенты через запятую, например 1, 2, 3.');
         final values = coefficients.cast<double>();
         result = _tool.startsWith('Математика · производная') ? PolynomialEngine.derivative(values) : PolynomialEngine.integral(values);
+      } else if (_kinematics) {
+        result = KinematicsEngine.calculate(initialVelocity: _number(_a, 'v₀'), acceleration: _number(_b, 'a'), time: _number(_c, 't'));
+      } else if (_newton) {
+        result = NewtonSecondLawEngine.calculate(mass: _number(_a, 'm'), acceleration: _number(_b, 'a'));
+      } else if (_energy) {
+        result = WorkEnergyEngine.calculate(mass: _number(_a, 'm'), velocity: _number(_b, 'v'));
+      } else if (_momentum) {
+        result = MomentumEngine.calculate(mass: _number(_a, 'm'), velocity: _number(_b, 'v'));
       } else if (_ohm) {
         result = OhmsLawEngine.calculate(
           voltage: _u.text.trim().isEmpty ? null : _number(_u, 'U'),
@@ -105,6 +118,10 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'Математика · система уравнений', child: Text('Математика · система 2×2')),
               DropdownMenuItem(value: 'Математика · производная многочлена', child: Text('Математика · производная')),
               DropdownMenuItem(value: 'Математика · интеграл многочлена', child: Text('Математика · первообразная')),
+              DropdownMenuItem(value: 'Физика · кинематика', child: Text('Физика · равноускоренное движение')),
+              DropdownMenuItem(value: 'Физика · второй закон Ньютона', child: Text('Физика · второй закон Ньютона')),
+              DropdownMenuItem(value: 'Физика · кинетическая энергия', child: Text('Физика · кинетическая энергия')),
+              DropdownMenuItem(value: 'Физика · импульс', child: Text('Физика · импульс тела')),
               DropdownMenuItem(value: 'Электротехника · закон Ома', child: Text('Электротехника · закон Ома')),
               DropdownMenuItem(value: 'Сети · IPv4-подсеть', child: Text('Сети · IPv4-подсеть')),
             ],
@@ -135,6 +152,15 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
             const Text('Коэффициенты от свободного члена к старшей степени', style: TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 10),
             _field(_poly, 'Например: 1, 2, 3', numeric: false),
+          ] else if (_physics) ...[
+            Text(_kinematics ? 'Начальная скорость, ускорение и время' : _newton ? 'Масса и ускорение' : _energy ? 'Масса и скорость' : 'Масса и скорость', style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: _field(_a, _kinematics ? 'v₀ · м/с' : 'm · кг')),
+              const SizedBox(width: 8),
+              Expanded(child: _field(_b, _kinematics || _newton ? 'a · м/с²' : 'v · м/с')),
+              if (_kinematics) ...[const SizedBox(width: 8), Expanded(child: _field(_c, 't · с'))],
+            ]),
           ] else if (_ohm) ...[
             const Text('Заполни ровно две известные величины. Третья будет рассчитана.', style: TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 10),
