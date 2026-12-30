@@ -26,7 +26,12 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   String? _error;
 
   bool get _math => _tool == 'Математика · линейное уравнение';
-  bool get _ohm => _tool.startsWith('Электротехника');
+  bool get _ohm => _tool == 'Электротехника · закон Ома';
+  bool get _power => _tool == 'Электротехника · мощность';
+  bool get _series => _tool == 'Электротехника · последовательное соединение';
+  bool get _parallel => _tool == 'Электротехника · параллельное соединение';
+  bool get _kirchhoff => _tool == 'Электротехника · первый закон Кирхгофа';
+  bool get _electrical => _power || _series || _parallel || _kirchhoff;
   bool get _kinematics => _tool.startsWith('Физика · кинематика');
   bool get _newton => _tool.startsWith('Физика · второй закон');
   bool get _energy => _tool.startsWith('Физика · кинетическая энергия');
@@ -46,6 +51,12 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
     final value = double.tryParse(controller.text.trim().replaceAll(',', '.'));
     if (value == null || !value.isFinite) throw ArgumentError('Проверь значение «$label». Введи число.');
     return value;
+  }
+
+  List<double> _listNumbers(TextEditingController controller, String label) {
+    final values = controller.text.split(',').map((part) => double.tryParse(part.trim().replaceAll(',', '.'))).toList();
+    if (values.isEmpty || values.any((v) => v == null || !v.isFinite)) throw ArgumentError('Проверь список «$label». Используй числа через запятую.');
+    return values.cast<double>();
   }
 
   void _calculate() {
@@ -70,6 +81,16 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
         result = WorkEnergyEngine.calculate(mass: _number(_a, 'm'), velocity: _number(_b, 'v'));
       } else if (_momentum) {
         result = MomentumEngine.calculate(mass: _number(_a, 'm'), velocity: _number(_b, 'v'));
+      } else if (_power) {
+        result = ElectricalPowerEngine.calculate(voltage: _number(_a, 'U'), current: _number(_b, 'I'));
+      } else if (_series || _parallel) {
+        final values = _listNumbers(_poly, 'Сопротивления');
+        result = _series ? ResistorNetworkEngine.series(values) : ResistorNetworkEngine.parallel(values);
+      } else if (_kirchhoff) {
+        final parts = _poly.text.split(';');
+        if (parts.length != 2) throw ArgumentError('Введи токи через запятую в формате: входящие; выходящие.');
+        List<double> parseSide(String part) => part.split(',').map((v) => double.tryParse(v.trim())).toList().cast<double>();
+        result = KirchhoffCurrentEngine.calculate(entering: parseSide(parts[0]), leaving: parseSide(parts[1]));
       } else if (_ohm) {
         result = OhmsLawEngine.calculate(
           voltage: _u.text.trim().isEmpty ? null : _number(_u, 'U'),
@@ -123,6 +144,10 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'Физика · кинетическая энергия', child: Text('Физика · кинетическая энергия')),
               DropdownMenuItem(value: 'Физика · импульс', child: Text('Физика · импульс тела')),
               DropdownMenuItem(value: 'Электротехника · закон Ома', child: Text('Электротехника · закон Ома')),
+              DropdownMenuItem(value: 'Электротехника · мощность', child: Text('Электротехника · мощность')),
+              DropdownMenuItem(value: 'Электротехника · последовательное соединение', child: Text('Электротехника · последовательное соединение')),
+              DropdownMenuItem(value: 'Электротехника · параллельное соединение', child: Text('Электротехника · параллельное соединение')),
+              DropdownMenuItem(value: 'Электротехника · первый закон Кирхгофа', child: Text('Электротехника · первый закон Кирхгофа')),
               DropdownMenuItem(value: 'Сети · IPv4-подсеть', child: Text('Сети · IPv4-подсеть')),
             ],
             onChanged: (value) => setState(() { _tool = value ?? _tool; _result = null; _error = null; }),
@@ -161,6 +186,18 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               Expanded(child: _field(_b, _kinematics || _newton ? 'a · м/с²' : 'v · м/с')),
               if (_kinematics) ...[const SizedBox(width: 8), Expanded(child: _field(_c, 't · с'))],
             ]),
+          ] else if (_power) ...[
+            const Text('Напряжение и сила тока', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'U · В')), const SizedBox(width: 8), Expanded(child: _field(_b, 'I · А'))]),
+          ] else if (_series || _parallel) ...[
+            const Text('Сопротивления элементов через запятую', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _field(_poly, 'Например: 10, 20, 30', numeric: false),
+          ] else if (_kirchhoff) ...[
+            const Text('Введи входящие токи; выходящие токи через точку с запятой', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _field(_poly, 'Например: 2, 1; 1, 2', numeric: false),
           ] else if (_ohm) ...[
             const Text('Заполни ровно две известные величины. Третья будет рассчитана.', style: TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 10),
