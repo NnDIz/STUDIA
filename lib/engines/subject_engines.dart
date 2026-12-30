@@ -788,6 +788,93 @@ class ExponentialEngine {
   }
 }
 
+
+class DefinitePolynomialIntegralEngine {
+  static SubjectEngineResult calculate(List<double> coefficients, {required double lower, required double upper}) {
+    if (coefficients.isEmpty || !coefficients.every((v) => v.isFinite) || !lower.isFinite || !upper.isFinite) {
+      throw ArgumentError('Коэффициенты и пределы интегрирования должны быть конечными числами.');
+    }
+    double primitive(double x) {
+      var sum = 0.0;
+      var power = x;
+      for (var index = 0; index < coefficients.length; index++) {
+        sum += coefficients[index] * power / (index + 1);
+        power *= x;
+      }
+      return sum;
+    }
+    final atUpper = primitive(upper);
+    final atLower = primitive(lower);
+    final value = atUpper - atLower;
+    if (![atUpper, atLower, value].every((v) => v.isFinite)) {
+      throw ArgumentError('Результат интегрирования выходит за числовой диапазон.');
+    }
+    final polynomial = coefficients.asMap().entries.map((entry) {
+      final power = entry.key + 1;
+      final coefficient = entry.value / power;
+      return '${_n(coefficient)}x^$power';
+    }).toList().reversed.join(' + ');
+    return SubjectEngineResult(
+      title: 'Определённый интеграл многочлена',
+      steps: [
+        'Записываем первообразную F(x) = $polynomial.',
+        'Используем формулу Ньютона — Лейбница: ∫ₐᵇ f(x)dx = F(b) − F(a).',
+        'F($upper) = ${_n(atUpper)}; F($lower) = ${_n(atLower)}.',
+        'Вычитаем значение в нижнем пределе из значения в верхнем.',
+      ],
+      answer: '∫[$lower; $upper] f(x)dx = ${_n(value)}',
+      notes: const ['Коэффициенты многочлена вводятся от свободного члена к старшей степени. Интегрирование выполняется аналитически для многочлена.'],
+    );
+  }
+}
+
+class FreeFallEngine {
+  static SubjectEngineResult calculate({required double initialHeight, required double initialVelocity, required double time, double gravity = 9.81}) {
+    if (![initialHeight, initialVelocity, time, gravity].every((v) => v.isFinite) || initialHeight < 0 || time < 0 || gravity <= 0) {
+      throw ArgumentError('Высота и время должны быть неотрицательными, g — положительным; все значения должны быть конечными.');
+    }
+    final height = initialHeight + initialVelocity * time - gravity * time * time / 2;
+    final velocity = initialVelocity - gravity * time;
+    if (!height.isFinite || !velocity.isFinite) throw ArgumentError('Результат выходит за числовой диапазон.');
+    return SubjectEngineResult(
+      title: 'Вертикальное движение под действием тяжести',
+      steps: [
+        'Выбираем направление вверх положительным; ускорение a = −g = −${_n(gravity)} м/с².',
+        'Высота: h = h₀ + v₀t − gt²/2.',
+        'Скорость: v = v₀ − gt.',
+        'Подставляем h₀ = ${_n(initialHeight)} м, v₀ = ${_n(initialVelocity)} м/с, t = ${_n(time)} с.',
+      ],
+      answer: 'h = ${_n(height)} м; v = ${_n(velocity)} м/с',
+      notes: const ['Модель без сопротивления воздуха. Отрицательная высота означает, что расчётное время позже момента достижения уровня h = 0.'],
+    );
+  }
+}
+
+class CircularMotionEngine {
+  static SubjectEngineResult calculate({required double speed, required double radius}) {
+    if (![speed, radius].every((v) => v.isFinite) || speed < 0 || radius <= 0) {
+      throw ArgumentError('Скорость должна быть неотрицательной, радиус — положительным.');
+    }
+    final acceleration = speed * speed / radius;
+    final angularVelocity = speed / radius;
+    final frequency = angularVelocity / (2 * math.pi);
+    if (![acceleration, angularVelocity, frequency].every((v) => v.isFinite)) {
+      throw ArgumentError('Результат выходит за числовой диапазон.');
+    }
+    return SubjectEngineResult(
+      title: 'Равномерное движение по окружности',
+      steps: [
+        'Центростремительное ускорение: aц = v² / r.',
+        'Угловая скорость: ω = v / r.',
+        'Частота вращения: ν = ω / (2π).',
+        'Подставляем v = ${_n(speed)} м/с и r = ${_n(radius)} м.',
+      ],
+      answer: 'aц = ${_n(acceleration)} м/с²; ω = ${_n(angularVelocity)} рад/с; ν = ${_n(frequency)} Гц',
+      notes: const ['Модель предполагает постоянную по модулю скорость и круговую траекторию.'],
+    );
+  }
+}
+
 class CacheAddressEngine {
   static SubjectEngineResult calculate({required int address, required int addressBits, required int cacheSizeBytes, required int lineSizeBytes, required int associativity}) {
     if (addressBits < 1 || addressBits > 62) throw ArgumentError('Разрядность адреса должна быть от 1 до 62 бит.');
