@@ -697,3 +697,74 @@ class _BooleanParser {
     return false;
   }
 }
+
+
+class CacheAddressEngine {
+  static SubjectEngineResult calculate({required int address, required int addressBits, required int cacheSizeBytes, required int lineSizeBytes, required int associativity}) {
+    if (addressBits < 1 || addressBits > 63) throw ArgumentError('Разрядность адреса должна быть от 1 до 63 бит.');
+    if (address < 0 || address >= (1 << addressBits)) throw ArgumentError('Адрес не помещается в выбранную разрядность.');
+    bool powerOfTwo(int n) => n > 0 && (n & (n - 1)) == 0;
+    if (!powerOfTwo(cacheSizeBytes) || !powerOfTwo(lineSizeBytes) || !powerOfTwo(associativity)) throw ArgumentError('Размер кэша, строки и ассоциативность должны быть степенями двойки.');
+    if (cacheSizeBytes % (lineSizeBytes * associativity) != 0) throw ArgumentError('Размер кэша должен делиться на произведение размера строки и ассоциативности.');
+    final sets = cacheSizeBytes ~/ (lineSizeBytes * associativity);
+    if (!powerOfTwo(sets)) throw ArgumentError('Количество наборов кэша должно быть степенью двойки.');
+    final offsetBits = _log2(lineSizeBytes), indexBits = _log2(sets), tagBits = addressBits - offsetBits - indexBits;
+    if (tagBits < 0) throw ArgumentError('Параметры кэша требуют больше бит, чем содержит адрес.');
+    final offset = address & (lineSizeBytes - 1);
+    final index = (address >> offsetBits) & (sets - 1);
+    final tag = address >> (offsetBits + indexBits);
+    return SubjectEngineResult(title: 'Разбор адреса кэш-памяти', steps: [
+      'Количество наборов: ${sets} = ${cacheSizeBytes} / (${lineSizeBytes} × ${associativity}).',
+      'Смещение внутри строки: log₂(${lineSizeBytes}) = ${offsetBits} бит.',
+      'Индекс набора: log₂(${sets}) = ${indexBits} бит.',
+      'Тег: ${addressBits} − ${offsetBits} − ${indexBits} = ${tagBits} бит.',
+      'Разбиваем адрес ${address} на тег, индекс и смещение.',
+    ], answer: 'Тег: ${tag} (${tagBits} бит)\nИндекс набора: ${index} (${indexBits} бит)\nСмещение: ${offset} (${offsetBits} бит)',
+      notes: const ['Модель: физический адрес, set-associative cache; виртуальная адресация и дополнительные биты состояния не учитываются.']);
+  }
+  static int _log2(int value) { var bits = 0; while (value > 1) { value >>= 1; bits++; } return bits; }
+}
+
+class CapacitorNetworkEngine {
+  static SubjectEngineResult calculate(List<double> capacitances, {required String operation}) {
+    if (capacitances.length < 2 || !capacitances.every((c) => c.isFinite && c > 0)) throw ArgumentError('Укажи не менее двух положительных ёмкостей в фарадах.');
+    late final double result;
+    late final String formula;
+    if (operation == 'parallel') {
+      result = capacitances.reduce((a, b) => a + b);
+      formula = 'Cобщ = C₁ + C₂ + … + Cₙ';
+    } else if (operation == 'series') {
+      result = 1 / capacitances.map((c) => 1 / c).reduce((a, b) => a + b);
+      formula = '1/Cобщ = 1/C₁ + 1/C₂ + … + 1/Cₙ';
+    } else { throw ArgumentError('Неизвестный тип соединения конденсаторов.'); }
+    return SubjectEngineResult(title: operation == 'parallel' ? 'Параллельное соединение конденсаторов' : 'Последовательное соединение конденсаторов',
+      steps: [formula, 'Подставляем ёмкости: ${capacitances.map(_n).join(', ')} Ф.', 'Вычисляем эквивалентную ёмкость.'],
+      answer: 'Cобщ = ${_n(result)} Ф (${_n(result * 1e6)} мкФ)',
+      notes: const ['Предполагаются идеальные конденсаторы. Реальные допуски и паразитные параметры не учитываются.']);
+  }
+}
+
+class CapacitorEnergyEngine {
+  static SubjectEngineResult calculate({required double capacitanceFarads, required double voltage}) {
+    if (![capacitanceFarads, voltage].every((v) => v.isFinite) || capacitanceFarads < 0) throw ArgumentError('Ёмкость должна быть неотрицательной, значения — конечными числами.');
+    final energy = capacitanceFarads * voltage * voltage / 2;
+    return SubjectEngineResult(title: 'Энергия заряженного конденсатора', steps: [
+      'Формула: W = CU² / 2.',
+      'Подставляем: W = ${_n(capacitanceFarads)} × ${_n(voltage)}² / 2.',
+      'Вычисляем запасённую энергию.',
+    ], answer: 'W = ${_n(energy)} Дж', notes: const ['Ёмкость вводится в фарадах, напряжение — в вольтах.']);
+  }
+}
+
+class RcTimeConstantEngine {
+  static SubjectEngineResult calculate({required double resistanceOhms, required double capacitanceFarads}) {
+    if (![resistanceOhms, capacitanceFarads].every((v) => v.isFinite) || resistanceOhms < 0 || capacitanceFarads < 0) throw ArgumentError('Сопротивление и ёмкость должны быть неотрицательными конечными числами.');
+    final tau = resistanceOhms * capacitanceFarads;
+    return SubjectEngineResult(title: 'Постоянная времени RC-цепи', steps: [
+      'Формула: τ = RC.',
+      'Подставляем: τ = ${_n(resistanceOhms)} × ${_n(capacitanceFarads)}.',
+      'Через одну постоянную времени переходный процесс проходит примерно 63,2% полного изменения.',
+    ], answer: 'τ = ${_n(tau)} с; 5τ ≈ ${_n(5 * tau)} с',
+      notes: const ['Оценка 5τ ≈ 99,3% установившегося изменения подходит для простой RC-цепи первого порядка.']);
+  }
+}
