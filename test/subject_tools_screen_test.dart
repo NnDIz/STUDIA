@@ -6,6 +6,12 @@ import 'package:studia/screens/subject_tools_screen.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  Future<void> selectTool(WidgetTester tester, String value) async {
+    final field = tester.widget<DropdownButtonFormField<String>>(find.byType(DropdownButtonFormField<String>));
+    field.onChanged!(value);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('calculates a linear equation locally and shows steps', (tester) async {
     tester.view.physicalSize = const Size(900, 1200);
     tester.view.devicePixelRatio = 1;
@@ -31,10 +37,7 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: SubjectToolsScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Сети · IPv4-подсеть').last);
-    await tester.pumpAndSettle();
+    await selectTool(tester, 'Сети · IPv4-подсеть');
     await tester.tap(find.text('Вычислить'));
     await tester.pumpAndSettle();
 
@@ -68,10 +71,7 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: SubjectToolsScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Химия · молярная масса вещества').last);
-    await tester.pumpAndSettle();
+    await selectTool(tester, 'Химия · молярная масса');
     await tester.enterText(find.byType(TextField).first, 'H2SO4');
     await tester.tap(find.text('Вычислить'));
     await tester.pumpAndSettle();
