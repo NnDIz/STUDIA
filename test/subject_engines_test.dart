@@ -185,8 +185,6 @@ void main() {
       expect(() => DataSizeEngine.calculate(bytes: -1), throwsArgumentError);
     });
   });
-}
-
 
   group('Trigonometry engine', () {
     test('calculates sine and cosine in degrees', () {
@@ -223,3 +221,4 @@ void main() {
       expect(() => LogicTruthTableEngine.generate('(A & B'), throwsArgumentError);
     });
   });
+}
