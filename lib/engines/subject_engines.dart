@@ -63,8 +63,8 @@ class OhmsLawEngine {
     late final String formula;
     if (voltage == null) {
       u = current! * resistance!;
-      i = current!;
-      r = resistance!;
+      i = current;
+      r = resistance;
       formula = 'U = I × R';
     } else if (current == null) {
       u = voltage;
