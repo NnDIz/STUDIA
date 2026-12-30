@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import '../engines/subject_engines.dart';
+import '../studia_app.dart';
+
+class SubjectToolsScreen extends StatefulWidget {
+  const SubjectToolsScreen({super.key});
+
+  @override
+  State<SubjectToolsScreen> createState() => _SubjectToolsScreenState();
+}
+
+class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
+  String _tool = 'Математика · линейное уравнение';
+  final _a = TextEditingController(text: '2');
+  final _b = TextEditingController(text: '5');
+  final _c = TextEditingController(text: '13');
+  final _u = TextEditingController(text: '12');
+  final _i = TextEditingController(text: '2');
+  final _r = TextEditingController();
+  final _cidr = TextEditingController(text: '192.168.1.10/24');
+  SubjectEngineResult? _result;
+  String? _error;
+
+  bool get _math => _tool.startsWith('Математика');
+  bool get _ohm => _tool.startsWith('Электротехника');
+  @override
+  void dispose() {
+    _a.dispose(); _b.dispose(); _c.dispose();
+    _u.dispose(); _i.dispose(); _r.dispose(); _cidr.dispose();
+    super.dispose();
+  }
+
+  double _number(TextEditingController controller, String label) {
+    final value = double.tryParse(controller.text.trim().replaceAll(',', '.'));
+    if (value == null || !value.isFinite) throw ArgumentError('Проверь значение «$label». Введи число.');
+    return value;
+  }
+
+  void _calculate() {
+    try {
+      late final SubjectEngineResult result;
+      if (_math) {
+        result = LinearEquationEngine.solve(_number(_a, 'a'), _number(_b, 'b'), _number(_c, 'c'));
+      } else if (_ohm) {
+        result = OhmsLawEngine.calculate(
+          voltage: _u.text.trim().isEmpty ? null : _number(_u, 'U'),
+          current: _i.text.trim().isEmpty ? null : _number(_i, 'I'),
+          resistance: _r.text.trim().isEmpty ? null : _number(_r, 'R'),
+        );
+      } else {
+        result = Ipv4SubnetEngine.calculate(_cidr.text);
+      }
+      setState(() { _result = result; _error = null; });
+    } catch (error) {
+      setState(() { _result = null; _error = error.toString().replaceFirst('Invalid argument(s): ', ''); });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Предметные инструменты')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(colors: [Color(0xFF29204F), Color(0xFF182A40)]),
+              border: Border.all(color: const Color(0xFF49416F)),
+            ),
+            child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('РАСЧЁТЫ БЕЗ ИИ', style: TextStyle(color: StudiaApp.cyan, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+              SizedBox(height: 8),
+              Text('Точный результат и понятный ход вычислений.', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              SizedBox(height: 5),
+              Text('Инструменты работают локально. Никакие введённые значения не отправляются на сервер.', style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.45)),
+            ]),
+          ),
+          const SizedBox(height: 18),
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            initialValue: _tool,
+            decoration: const InputDecoration(labelText: 'Инструмент'),
+            items: const [
+              DropdownMenuItem(value: 'Математика · линейное уравнение', child: Text('Математика · ax + b = c')),
+              DropdownMenuItem(value: 'Электротехника · закон Ома', child: Text('Электротехника · закон Ома')),
+              DropdownMenuItem(value: 'Сети · IPv4-подсеть', child: Text('Сети · IPv4-подсеть')),
+            ],
+            onChanged: (value) => setState(() { _tool = value ?? _tool; _result = null; _error = null; }),
+          ),
+          const SizedBox(height: 16),
+          if (_math) ...[
+            const Text('Решаем уравнение ax + b = c', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: _field(_a, 'a')),
+              const SizedBox(width: 8),
+              Expanded(child: _field(_b, 'b')),
+              const SizedBox(width: 8),
+              Expanded(child: _field(_c, 'c')),
+            ]),
+          ] else if (_ohm) ...[
+            const Text('Заполни ровно две известные величины. Третья будет рассчитана.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: _field(_u, 'U · В', allowEmpty: true)),
+              const SizedBox(width: 8),
+              Expanded(child: _field(_i, 'I · А', allowEmpty: true)),
+              const SizedBox(width: 8),
+              Expanded(child: _field(_r, 'R · Ом', allowEmpty: true)),
+            ]),
+          ] else ...[
+            const Text('Введи IPv4-адрес с префиксом CIDR.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+            const SizedBox(height: 10),
+            _field(_cidr, 'Например, 192.168.1.10/24', numeric: false),
+          ],
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _calculate,
+            icon: const Icon(Icons.calculate_rounded),
+            label: const Text('Вычислить'),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 14),
+            _message(_error!, Colors.redAccent),
+          ],
+          if (_result != null) ...[
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(17),
+              decoration: BoxDecoration(color: const Color(0xFF14192A), borderRadius: BorderRadius.circular(18), border: Border.all(color: StudiaApp.cyan.withValues(alpha: .3))),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(_result!.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                const SizedBox(height: 12),
+                const Text('ХОД РЕШЕНИЯ', style: TextStyle(color: StudiaApp.cyan, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                ..._result!.steps.asMap().entries.map((entry) => Padding(
+                  padding: const EdgeInsets.only(bottom: 9),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${entry.key + 1}. ', style: const TextStyle(color: StudiaApp.cyan, fontWeight: FontWeight.w800)),
+                    Expanded(child: SelectableText(entry.value, style: const TextStyle(color: Colors.white80, fontSize: 12, height: 1.45))),
+                  ]),
+                )),
+                const Divider(height: 22),
+                const Text('ОТВЕТ', style: TextStyle(color: StudiaApp.cyan, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 7),
+                SelectableText(_result!.answer, style: const TextStyle(fontSize: 14, height: 1.6, fontWeight: FontWeight.w700)),
+                for (final note in _result!.notes) Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(note, style: const TextStyle(color: Colors.white54, fontSize: 11, height: 1.4)),
+                ),
+              ]),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _field(TextEditingController controller, String label, {bool allowEmpty = false, bool numeric = true}) => TextField(
+    controller: controller,
+    keyboardType: numeric ? const TextInputType.numberWithOptions(decimal: true, signed: true) : TextInputType.text,
+    decoration: InputDecoration(labelText: label, hintText: allowEmpty ? 'Неизвестно' : null),
+  );
+
+  Widget _message(String value, Color color) => Container(
+    padding: const EdgeInsets.all(13),
+    decoration: BoxDecoration(color: color.withValues(alpha: .10), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: .3))),
+    child: Text(value, style: TextStyle(color: color, fontSize: 12)),
+  );
+}
