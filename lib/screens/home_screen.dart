@@ -278,7 +278,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ...List.generate(_nav.length,(i)=>Padding(padding:const EdgeInsets.only(bottom:6),child:ListTile(dense:true,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13)),selected:_tab==i,selectedTileColor:const Color(0xFF252044),leading:Icon(_nav[i].$2,color:_tab==i?StudiaApp.violet:Colors.white54,size:20),title:Text(_nav[i].$1,style:TextStyle(color:_tab==i?Colors.white:Colors.white70,fontWeight:_tab==i?FontWeight.w700:FontWeight.normal,fontSize:13)),onTap:()=>_selectTab(i)))),
       const Spacer(),
       Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:const Color(0xFF171B30),borderRadius:BorderRadius.circular(15),border:Border.all(color:const Color(0xFF292E49))),child:const Text('Один помощник для любых учебных задач.',style:TextStyle(fontSize:11,height:1.4,color:Colors.white60))),
-      const SizedBox(height:14),const Text('STUDIA 2.2.0 · SCHOOL + COLLEGE',style:TextStyle(color:Colors.white30,fontSize:9,letterSpacing:1)),
+      const SizedBox(height:14),const Text('STUDIA 2.3.0 · EXERCISE BANK',style:TextStyle(color:Colors.white30,fontSize:9,letterSpacing:1)),
     ]));
   Widget _header(bool wide)=>Padding(padding:EdgeInsets.fromLTRB(wide?32:20,20,20,14),child:Row(children:[
     Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
