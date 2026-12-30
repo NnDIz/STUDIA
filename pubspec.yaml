@@ -1,7 +1,7 @@
 name: studia
 description: A universal AI study solver for desktop, mobile and web.
 publish_to: 'none'
-version: 2.0.0+22
+version: 2.1.0+23
 
 environment:
   sdk: '>=3.9.0 <4.0.0'
