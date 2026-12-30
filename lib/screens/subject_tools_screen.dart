@@ -45,6 +45,10 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   bool get _trigonometry => _tool.startsWith('Математика · тригонометрия');
   bool get _vectors => _tool.startsWith('Математика · векторы');
   bool get _logic => _tool == 'Логика · таблица истинности';
+  bool get _arithmeticProgression => _tool.startsWith('Математика · арифметическая прогрессия');
+  bool get _geometricProgression => _tool.startsWith('Математика · геометрическая прогрессия');
+  bool get _logarithm => _tool == 'Математика · логарифм';
+  bool get _exponential => _tool == 'Математика · степень';
   bool get _dataSize => _tool == 'Аппаратная часть · объём данных';
   bool get _chemMolar => _tool == 'Химия · молярная масса';
   bool get _chemAmount => _tool == 'Химия · количество вещества';
@@ -90,6 +94,17 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
         if (coefficients.isEmpty || coefficients.any((v) => v == null || !v.isFinite)) throw ArgumentError('Введи коэффициенты через запятую, например 1, 2, 3.');
         final values = coefficients.cast<double>();
         result = _tool.startsWith('Математика · производная') ? PolynomialEngine.derivative(values) : PolynomialEngine.integral(values);
+      } else if (_arithmeticProgression || _geometricProgression) {
+        final operation = _tool.endsWith('сумма') ? 'sum' : 'term';
+        final count = int.tryParse(_c.text.trim());
+        if (count == null) throw ArgumentError('Количество членов n должно быть целым числом.');
+        result = _arithmeticProgression
+          ? ArithmeticProgressionEngine.calculate(first: _number(_a, 'первый член'), difference: _number(_b, 'разность'), count: count, operation: operation)
+          : GeometricProgressionEngine.calculate(first: _number(_a, 'первый член'), ratio: _number(_b, 'знаменатель'), count: count, operation: operation);
+      } else if (_logarithm) {
+        result = LogarithmEngine.calculate(base: _number(_a, 'основание'), argument: _number(_b, 'аргумент'));
+      } else if (_exponential) {
+        result = ExponentialEngine.calculate(base: _number(_a, 'основание'), exponent: _number(_b, 'показатель'));
       } else if (_trigonometry) {
         final operation = _tool.endsWith('синус') ? 'sin' : _tool.endsWith('косинус') ? 'cos' : 'tan';
         result = TrigonometryEngine.calculate(angleDegrees: _number(_a, 'угол · градусы'), operation: operation);
@@ -198,6 +213,12 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
             decoration: const InputDecoration(labelText: 'Инструмент'),
             items: const [
               DropdownMenuItem(value: 'Математика · линейное уравнение', child: Text('Математика · линейное уравнение')),
+              DropdownMenuItem(value: 'Математика · арифметическая прогрессия · член', child: Text('Математика · арифметическая прогрессия · n-й член')),
+              DropdownMenuItem(value: 'Математика · арифметическая прогрессия · сумма', child: Text('Математика · арифметическая прогрессия · сумма')),
+              DropdownMenuItem(value: 'Математика · геометрическая прогрессия · член', child: Text('Математика · геометрическая прогрессия · n-й член')),
+              DropdownMenuItem(value: 'Математика · геометрическая прогрессия · сумма', child: Text('Математика · геометрическая прогрессия · сумма')),
+              DropdownMenuItem(value: 'Математика · логарифм', child: Text('Математика · логарифм')),
+              DropdownMenuItem(value: 'Математика · степень', child: Text('Математика · возведение в степень')),
               DropdownMenuItem(value: 'Математика · квадратное уравнение', child: Text('Математика · квадратное уравнение')),
               DropdownMenuItem(value: 'Математика · система уравнений', child: Text('Математика · система 2×2')),
               DropdownMenuItem(value: 'Математика · производная многочлена', child: Text('Математика · производная')),
@@ -244,7 +265,15 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
             onChanged: (value) => setState(() { _tool = value ?? _tool; _result = null; _error = null; }),
           ),
           const SizedBox(height: 16),
-          if (_math) ...[
+          if (_arithmeticProgression || _geometricProgression) ...[
+            Text(_arithmeticProgression ? 'Арифметическая прогрессия: a₁, разность d и номер n' : 'Геометрическая прогрессия: b₁, знаменатель q и номер n', style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'Первый член')), const SizedBox(width: 8), Expanded(child: _field(_b, _arithmeticProgression ? 'Разность d' : 'Знаменатель q')), const SizedBox(width: 8), Expanded(child: _field(_c, 'Количество n'))]),
+          ] else if (_logarithm || _exponential) ...[
+            Text(_logarithm ? 'Вычислить logₐ(b)' : 'Вычислить aˣ', style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'Основание a')), const SizedBox(width: 8), Expanded(child: _field(_b, _logarithm ? 'Аргумент b' : 'Показатель x'))]),
+          ] else if (_math) ...[
             const Text('Решаем уравнение ax + b = c', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             Row(children: [
