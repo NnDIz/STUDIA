@@ -1,6 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studia/data/school_exercise_bank.dart';
 import 'package:studia/data/school_lesson_catalog.dart';
+import 'package:studia/screens/school_exercise_bank_screen.dart';
 
 void main() {
   test('provides multiple exercise formats and difficulty levels for key lessons', () {
@@ -54,6 +57,25 @@ void main() {
       expect(SchoolExerciseBank.forLesson(lesson).length, greaterThanOrEqualTo(3),
         reason: 'Missing varied tasks for ${lesson.grade} grade: ${lesson.topic}');
     }
+  });
+
+  testWidgets('multiple-choice task can be selected and checked in the practice screen', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final lesson = SchoolLessonCatalog.find(2, 'Математика', 'Табличное умножение')!;
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: SchoolExerciseBankScreen(lesson: lesson),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('3. Выбор ответа'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('6 + 6 + 6'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Проверить ответ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Верно! Ответ засчитан.'), findsOneWidget);
   });
 
 }
