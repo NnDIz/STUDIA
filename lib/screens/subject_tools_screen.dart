@@ -38,6 +38,9 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   bool get _psu => _tool == 'Аппаратная часть · мощность БП';
   bool get _matrix => _tool.startsWith('Математика · матрица');
   bool get _complex => _tool.startsWith('Математика · комплексные числа');
+  bool get _trigonometry => _tool.startsWith('Математика · тригонометрия');
+  bool get _vectors => _tool.startsWith('Математика · векторы');
+  bool get _logic => _tool == 'Логика · таблица истинности';
   bool get _dataSize => _tool == 'Аппаратная часть · объём данных';
   bool get _chemMolar => _tool == 'Химия · молярная масса';
   bool get _chemAmount => _tool == 'Химия · количество вещества';
@@ -83,6 +86,14 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
         if (coefficients.isEmpty || coefficients.any((v) => v == null || !v.isFinite)) throw ArgumentError('Введи коэффициенты через запятую, например 1, 2, 3.');
         final values = coefficients.cast<double>();
         result = _tool.startsWith('Математика · производная') ? PolynomialEngine.derivative(values) : PolynomialEngine.integral(values);
+      } else if (_trigonometry) {
+        final operation = _tool.endsWith('синус') ? 'sin' : _tool.endsWith('косинус') ? 'cos' : 'tan';
+        result = TrigonometryEngine.calculate(angleDegrees: _number(_a, 'угол · градусы'), operation: operation);
+      } else if (_vectors) {
+        final operation = _tool.endsWith('длина') ? 'magnitude' : _tool.endsWith('сумма') ? 'add' : _tool.endsWith('разность') ? 'subtract' : 'dot';
+        result = Vector2DEngine.calculate(_poly.text, operation: operation);
+      } else if (_logic) {
+        result = LogicTruthTableEngine.generate(_poly.text);
       } else if (_matrix) {
         result = Matrix2x2Engine.calculate(_poly.text, operation: _tool.endsWith('определитель') ? 'determinant' : 'inverse');
       } else if (_complex) {
@@ -184,6 +195,14 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'Математика · комплексные числа · вычитание', child: Text('Математика · комплексные числа · вычитание')),
               DropdownMenuItem(value: 'Математика · комплексные числа · умножение', child: Text('Математика · комплексные числа · умножение')),
               DropdownMenuItem(value: 'Математика · комплексные числа · деление', child: Text('Математика · комплексные числа · деление')),
+              DropdownMenuItem(value: 'Математика · тригонометрия · синус', child: Text('Математика · синус угла')),
+              DropdownMenuItem(value: 'Математика · тригонометрия · косинус', child: Text('Математика · косинус угла')),
+              DropdownMenuItem(value: 'Математика · тригонометрия · тангенс', child: Text('Математика · тангенс угла')),
+              DropdownMenuItem(value: 'Математика · векторы · длина', child: Text('Математика · длина вектора')),
+              DropdownMenuItem(value: 'Математика · векторы · сумма', child: Text('Математика · сумма векторов')),
+              DropdownMenuItem(value: 'Математика · векторы · разность', child: Text('Математика · разность векторов')),
+              DropdownMenuItem(value: 'Математика · векторы · скалярное произведение', child: Text('Математика · скалярное произведение')),
+              DropdownMenuItem(value: 'Логика · таблица истинности', child: Text('Логика · таблица истинности')),
               DropdownMenuItem(value: 'Физика · кинематика', child: Text('Физика · равноускоренное движение')),
               DropdownMenuItem(value: 'Физика · второй закон Ньютона', child: Text('Физика · второй закон Ньютона')),
               DropdownMenuItem(value: 'Физика · кинетическая энергия', child: Text('Физика · кинетическая энергия')),
@@ -231,6 +250,18 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
             const Text('Коэффициенты от свободного члена к старшей степени', style: TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 10),
             _field(_poly, 'Например: 1, 2, 3', numeric: false),
+          ] else if (_trigonometry) ...[
+            const Text('Введи угол в градусах', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _field(_a, 'Угол · °'),
+          ] else if (_vectors) ...[
+            Text(_tool.endsWith('длина') ? 'Один вектор: x, y' : 'Два вектора: x₁, y₁; x₂, y₂', style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _field(_poly, _tool.endsWith('длина') ? 'Например: 3, 4' : 'Например: 1, 2; 3, 4', numeric: false),
+          ] else if (_logic) ...[
+            const Text('Логическое выражение: ! НЕ, & И, | ИЛИ, ^ XOR', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _field(_poly, 'Например: (A & B) | !C', numeric: false),
           ] else if (_matrix) ...[
             const Text('Введи матрицу 2×2: две строки, элементы через запятую', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
