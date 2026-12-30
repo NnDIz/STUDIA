@@ -68,8 +68,13 @@ class OhmsLawEngine {
       formula = 'U = I × R';
     } else if (current == null) {
       u = voltage;
-      i = resistance == 0 ? double.nan : voltage / resistance!;
-      r = resistance!;
+      if (resistance == 0) {
+        throw ArgumentError(voltage == 0
+          ? 'При U = 0 и R = 0 ток не определяется однозначно в этой модели.'
+          : 'При R = 0 и U ≠ 0 идеальная модель даёт неопределённый ток.' );
+      }
+      i = voltage / resistance;
+      r = resistance;
       formula = 'I = U / R';
     } else {
       u = voltage;
@@ -698,6 +703,90 @@ class _BooleanParser {
   }
 }
 
+
+
+class ArithmeticProgressionEngine {
+  static SubjectEngineResult calculate({required double first, required double difference, required int count, required String operation}) {
+    if (![first, difference].every((v) => v.isFinite) || count < 1 || count > 1000000000) {
+      throw ArgumentError('Первый член и разность должны быть конечными, количество — целым положительным числом.');
+    }
+    final last = first + (count - 1) * difference;
+    if (!last.isFinite) throw ArgumentError('Результат выходит за допустимый числовой диапазон.');
+    if (operation == 'term') {
+      return SubjectEngineResult(title: 'Арифметическая прогрессия', steps: [
+        'Формула n-го члена: aₙ = a₁ + (n − 1)d.',
+        'Подставляем: aₙ = $first + ($count − 1) × $difference.',
+      ], answer: 'aₙ = ${_n(last)}');
+    }
+    if (operation == 'sum') {
+      final sum = count * (first + last) / 2;
+      if (!sum.isFinite) throw ArgumentError('Сумма выходит за допустимый числовой диапазон.');
+      return SubjectEngineResult(title: 'Сумма арифметической прогрессии', steps: [
+        'Сначала находим последний член: aₙ = a₁ + (n − 1)d = ${_n(last)}.',
+        'Формула суммы: Sₙ = n(a₁ + aₙ) / 2.',
+        'Подставляем: Sₙ = $count × ($first + ${_n(last)}) / 2.',
+      ], answer: 'Sₙ = ${_n(sum)}');
+    }
+    throw ArgumentError('Неизвестная операция арифметической прогрессии.');
+  }
+}
+
+class GeometricProgressionEngine {
+  static SubjectEngineResult calculate({required double first, required double ratio, required int count, required String operation}) {
+    if (![first, ratio].every((v) => v.isFinite) || count < 1 || count > 1000000000) {
+      throw ArgumentError('Первый член и знаменатель должны быть конечными, количество — целым положительным числом.');
+    }
+    final exponent = count - 1;
+    final last = first * math.pow(ratio, exponent).toDouble();
+    if (!last.isFinite) throw ArgumentError('Последний член выходит за допустимый числовой диапазон.');
+    if (operation == 'term') {
+      return SubjectEngineResult(title: 'Геометрическая прогрессия', steps: [
+        'Формула n-го члена: bₙ = b₁ × qⁿ⁻¹.',
+        'Подставляем: bₙ = $first × $ratio^$exponent.',
+      ], answer: 'bₙ = ${_n(last)}');
+    }
+    if (operation == 'sum') {
+      final sum = ratio == 1 ? first * count : first * (math.pow(ratio, count).toDouble() - 1) / (ratio - 1);
+      if (!sum.isFinite) throw ArgumentError('Сумма выходит за допустимый числовой диапазон.');
+      return SubjectEngineResult(title: 'Сумма геометрической прогрессии', steps: [
+        ratio == 1 ? 'Так как q = 1, все члены равны a₁.' : 'Формула: Sₙ = b₁(qⁿ − 1)/(q − 1).',
+        'Первый член: $first; знаменатель: $ratio; число членов: $count.',
+      ], answer: 'Sₙ = ${_n(sum)}');
+    }
+    throw ArgumentError('Неизвестная операция геометрической прогрессии.');
+  }
+}
+
+class LogarithmEngine {
+  static SubjectEngineResult calculate({required double base, required double argument}) {
+    if (![base, argument].every((v) => v.isFinite) || base <= 0 || base == 1 || argument <= 0) {
+      throw ArgumentError('Основание должно быть положительным и не равным 1, аргумент — положительным.');
+    }
+    final result = math.log(argument) / math.log(base);
+    if (!result.isFinite) throw ArgumentError('Логарифм не удалось вычислить для этих значений.');
+    return SubjectEngineResult(title: 'Логарифм по произвольному основанию', steps: [
+      'Используем формулу перехода: logₐ(b) = ln(b) / ln(a).',
+      'Подставляем: ln($argument) / ln($base).',
+      'Вычисляем значение логарифма.',
+    ], answer: 'logₐ(b) = ${_n(result)}',
+      notes: const ['Область определения: a > 0, a ≠ 1; b > 0.']);
+  }
+}
+
+class ExponentialEngine {
+  static SubjectEngineResult calculate({required double base, required double exponent}) {
+    if (![base, exponent].every((v) => v.isFinite) || base < 0 || (base == 0 && exponent <= 0)) {
+      throw ArgumentError('Для вещественного результата основание должно быть неотрицательным; 0 в нулевой или отрицательной степени не определён.');
+    }
+    final result = math.pow(base, exponent).toDouble();
+    if (!result.isFinite) throw ArgumentError('Результат не является конечным числом.');
+    return SubjectEngineResult(title: 'Показательное выражение', steps: [
+      'Записываем выражение: aˣ.',
+      'Подставляем: $base^$exponent.',
+      'Вычисляем степень.',
+    ], answer: '$base^$exponent = ${_n(result)}');
+  }
+}
 
 class CacheAddressEngine {
   static SubjectEngineResult calculate({required int address, required int addressBits, required int cacheSizeBytes, required int lineSizeBytes, required int associativity}) {
