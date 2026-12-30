@@ -199,6 +199,7 @@ void main() {
     test('calculates logarithms and powers', () {
       expect(LogarithmEngine.calculate(base: 2, argument: 8).answer, 'logₐ(b) = 3');
       expect(ExponentialEngine.calculate(base: 2, exponent: 5).answer, '2.0^5.0 = 32');
+      expect(ExponentialEngine.calculate(base: -2, exponent: 3).answer, '-2.0^3.0 = -8');
     });
     test('rejects invalid logarithm and progression inputs', () {
       expect(() => LogarithmEngine.calculate(base: 1, argument: 8), throwsArgumentError);
