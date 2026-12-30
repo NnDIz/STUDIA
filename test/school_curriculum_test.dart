@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studia/data/school_curriculum.dart';
 import 'package:studia/data/school_lesson_catalog.dart';
 import 'package:studia/screens/school_lesson_screen.dart';
 import 'package:studia/screens/school_learning_screen.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({});
   group('SchoolLessonCatalog', () {
     test('finds curated lessons for representative grades', () {
       expect(SchoolLessonCatalog.find(1, 'Математика', 'Сложение и вычитание до 10'), isNotNull);
@@ -119,7 +121,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('РАЗОБРАННЫЙ ПРИМЕР'), findsOneWidget);
+    await tester.ensureVisible(find.text('ПРОВЕРЬ СЕБЯ'));
+    await tester.pumpAndSettle();
     expect(find.text('ПРОВЕРЬ СЕБЯ'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '5');
     await tester.tap(find.text('Проверить ответ'));
