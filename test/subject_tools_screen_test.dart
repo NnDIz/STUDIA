@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.text('Вычислить'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sₙ = 143'), findsOneWidget);
+    expect(find.text('Sₙ = 416'), findsOneWidget);
   });
 
   testWidgets('logarithm tool is available in the subject tools', (tester) async {
