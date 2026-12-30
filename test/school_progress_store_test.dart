@@ -1,7 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studia/data/school_lesson_catalog.dart';
 import 'package:studia/data/school_progress_store.dart';
+import 'package:studia/screens/school_progress_screen.dart';
 
 void main() {
   setUp(() {
@@ -44,4 +46,20 @@ void main() {
 
     expect(await SchoolProgressStore.load(), isEmpty);
   });
+  testWidgets('progress dashboard displays saved lesson history', (tester) async {
+    final lesson = SchoolLessonCatalog.find(7, 'Алгебра', 'Линейные уравнения')!;
+    await SchoolProgressStore.recordAttempt(lesson, correct: true);
+
+    await tester.pumpWidget(const MaterialApp(
+      theme: ThemeData.dark(),
+      home: SchoolProgressScreen(),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Мой прогресс'), findsOneWidget);
+    expect(find.text('Освоено уроков'), findsOneWidget);
+    expect(find.text('Линейные уравнения'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+  });
+
 }
