@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/school_curriculum.dart';
 import '../data/school_lesson_catalog.dart';
 import 'school_lesson_screen.dart';
+import 'school_progress_screen.dart';
 import '../studia_app.dart';
 
 class SchoolLearningScreen extends StatefulWidget {
@@ -68,6 +69,20 @@ class _SchoolLearningScreenState extends State<SchoolLearningScreen> {
               _stageChip('Старшая школа', '10–11'),
             ]),
           ]),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const SchoolProgressScreen()),
+          ),
+          icon: const Icon(Icons.insights_rounded, size: 18),
+          label: const Text('Мой прогресс и история занятий'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: StudiaApp.cyan,
+            side: const BorderSide(color: Color(0xFF3B5570)),
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+          ),
         ),
         const SizedBox(height: 18),
         const Text('ВЫБЕРИ КЛАСС', style: TextStyle(color: Colors.white54, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w800)),
