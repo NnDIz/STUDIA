@@ -1,6 +1,6 @@
 import 'school_lesson_catalog.dart';
 
-enum SchoolExerciseKind { calculation, wordProblem, reverseProblem, concept }
+enum SchoolExerciseKind { calculation, wordProblem, reverseProblem, concept, multipleChoice, errorAnalysis, graphInterpretation }
 
 class SchoolExercise {
   final String id;
@@ -12,12 +12,14 @@ class SchoolExercise {
   final String hint;
   final List<String> solutionSteps;
   final String explanation;
+  final List<String> options;
 
   const SchoolExercise({
     required this.id, required this.kind, required this.title,
     required this.prompt, required this.difficulty,
     required this.acceptedAnswers, required this.hint,
     required this.solutionSteps, required this.explanation,
+    this.options = const [],
   });
 
   bool check(String answer) {
@@ -51,6 +53,33 @@ class SchoolExerciseBank {
       SchoolExercise(id:'g1-add-1',kind:SchoolExerciseKind.calculation,title:'Посчитай',prompt:'Вычисли: 6 + 3 − 2.',difficulty:'Базовый',acceptedAnswers:['7','семь'],hint:'Выполняй действия слева направо.',solutionSteps:['6 + 3 = 9.','9 − 2 = 7.'],explanation:'Сначала прибавили три, затем убрали два. Получилось 7.'),
       SchoolExercise(id:'g1-add-2',kind:SchoolExerciseKind.wordProblem,title:'Задача про карандаши',prompt:'У Пети было 8 карандашей. Два он отдал другу. Сколько осталось?',difficulty:'Базовый',acceptedAnswers:['6','шесть'],hint:'Если предметы отдают, их количество уменьшается.',solutionSteps:['Было 8 карандашей.','Отдали 2, значит считаем 8 − 2.','8 − 2 = 6.'],explanation:'Осталось 6 карандашей.'),
       SchoolExercise(id:'g1-add-3',kind:SchoolExerciseKind.reverseProblem,title:'Найди неизвестное',prompt:'□ + 4 = 9. Какое число стоит в окошке?',difficulty:'Средний',acceptedAnswers:['5','пять'],hint:'Подумай, сколько нужно прибавить к 4, чтобы получить 9.',solutionSteps:['Неизвестное слагаемое находим вычитанием.','9 − 4 = 5.'],explanation:'Проверка: 5 + 4 = 9.'),
+    ],
+
+    '2|Математика|Табличное умножение': [
+      SchoolExercise(id:'g2-mul-1',kind:SchoolExerciseKind.calculation,title:'Умножение как сложение',prompt:'Вычисли: 7 × 4.',difficulty:'Базовый',acceptedAnswers:['28','двадцать восемь'],hint:'Сложи четыре семёрки или вспомни таблицу умножения.',solutionSteps:['7 × 4 = 7 + 7 + 7 + 7.','14 + 14 = 28.'],explanation:'Четыре группы по семь дают 28.'),
+      SchoolExercise(id:'g2-mul-2',kind:SchoolExerciseKind.wordProblem,title:'Коробки с фломастерами',prompt:'В 5 коробках лежит по 8 фломастеров. Сколько фломастеров всего?',difficulty:'Средний',acceptedAnswers:['40','сорок'],hint:'Одинаковое количество в каждой коробке — умножение.',solutionSteps:['5 коробок по 8 штук: 5 × 8.','5 × 8 = 40.'],explanation:'Всего 40 фломастеров.'),
+      SchoolExercise(id:'g2-mul-3',kind:SchoolExerciseKind.multipleChoice,title:'Выбери верное равенство',prompt:'Какое выражение равно 6 × 3?',difficulty:'Базовый',acceptedAnswers:['18'],options:['6 + 3','6 + 6 + 6','6 × 6'],hint:'Умножение 6 на 3 — это три группы по шесть.',solutionSteps:['6 × 3 = 6 + 6 + 6.','6 + 6 + 6 = 18.'],explanation:'Верный вариант — 6 + 6 + 6.'),
+      SchoolExercise(id:'g2-mul-4',kind:SchoolExerciseKind.reverseProblem,title:'Найди число в группе',prompt:'Всего 36 конфет разложили поровну в 4 пакета. Сколько конфет в каждом?',difficulty:'Средний',acceptedAnswers:['9','девять'],hint:'Нужно разделить общее количество на число пакетов.',solutionSteps:['36 ÷ 4 = 9.','Проверка: 9 × 4 = 36.'],explanation:'В каждом пакете по 9 конфет.'),
+    ],
+    '3|Математика|Таблица умножения и деления': [
+      SchoolExercise(id:'g3-mul-1',kind:SchoolExerciseKind.calculation,title:'Порядок действий',prompt:'Вычисли: 36 ÷ 4 + 7 × 3.',difficulty:'Средний',acceptedAnswers:['30','тридцать'],hint:'Сначала выполняются умножение и деление, затем сложение.',solutionSteps:['36 ÷ 4 = 9.','7 × 3 = 21.','9 + 21 = 30.'],explanation:'Ответ: 30.'),
+      SchoolExercise(id:'g3-mul-2',kind:SchoolExerciseKind.wordProblem,title:'Места в рядах',prompt:'В зале 6 рядов по 9 мест. 7 мест свободны. Сколько зрителей сидит в зале?',difficulty:'Средний',acceptedAnswers:['47','сорок семь'],hint:'Сначала найди общее число мест, затем вычти свободные.',solutionSteps:['Всего мест: 6 × 9 = 54.','Занято: 54 − 7 = 47.'],explanation:'В зале сидят 47 зрителей.'),
+      SchoolExercise(id:'g3-mul-3',kind:SchoolExerciseKind.errorAnalysis,title:'Найди ошибку',prompt:'Ученик решил: 48 ÷ 6 = 7. На сколько он ошибся в ответе?',difficulty:'Повышенный',acceptedAnswers:['1','один'],hint:'Проверь деление обратным действием.',solutionSteps:['48 ÷ 6 = 8, потому что 8 × 6 = 48.','Ученик написал 7.','8 − 7 = 1.'],explanation:'Правильный ответ 8; ошибка составляет 1.'),
+    ],
+    '4|Математика|Скорость, время и расстояние': [
+      SchoolExercise(id:'g4-motion-1',kind:SchoolExerciseKind.calculation,title:'Найди время',prompt:'Путь 150 км пройден со скоростью 50 км/ч. Сколько часов заняла поездка?',difficulty:'Базовый',acceptedAnswers:['3','3 ч','3ч'],hint:'Время равно расстоянию, делённому на скорость.',solutionSteps:['t = S / v.','t = 150 / 50 = 3 ч.'],explanation:'Поездка длилась 3 часа.'),
+      SchoolExercise(id:'g4-motion-2',kind:SchoolExerciseKind.wordProblem,title:'Два велосипедиста',prompt:'Первый велосипедист проехал 12 км, второй — 9 км. На сколько километров больше проехал первый?',difficulty:'Базовый',acceptedAnswers:['3','3 км','3км'],hint:'Найди разность расстояний.',solutionSteps:['12 − 9 = 3.'],explanation:'Первый проехал на 3 км больше.'),
+      SchoolExercise(id:'g4-motion-3',kind:SchoolExerciseKind.multipleChoice,title:'Выбери формулу',prompt:'Как найти расстояние при известной скорости v и времени t?',difficulty:'Базовый',acceptedAnswers:['S=v×t'],options:['S=v+t','S=v×t','S=t/v'],hint:'Если скорость постоянна, за каждый час проходит одинаковое расстояние.',solutionSteps:['Расстояние равно скорости, умноженной на время.','S = v × t.'],explanation:'Правильная формула: S = v × t.'),
+    ],
+    '6|Математика|Отношения и пропорции': [
+      SchoolExercise(id:'g6-ratio-1',kind:SchoolExerciseKind.calculation,title:'Сократи отношение',prompt:'Сократи отношение 18 : 24. Введи через двоеточие.',difficulty:'Базовый',acceptedAnswers:['3:4','3/4'],hint:'Раздели оба числа на их наибольший общий делитель.',solutionSteps:['НОД(18, 24) = 6.','18 ÷ 6 = 3.','24 ÷ 6 = 4.'],explanation:'Сокращённое отношение — 3 : 4.'),
+      SchoolExercise(id:'g6-ratio-2',kind:SchoolExerciseKind.wordProblem,title:'Сок на компанию',prompt:'Для 4 стаканов нужно 600 мл сока. Сколько миллилитров нужно для 10 таких стаканов?',difficulty:'Средний',acceptedAnswers:['1500','1500 мл','1500мл'],hint:'Сначала найди расход на один стакан.',solutionSteps:['600 ÷ 4 = 150 мл на стакан.','150 × 10 = 1500 мл.'],explanation:'Для десяти стаканов нужно 1500 мл.'),
+      SchoolExercise(id:'g6-ratio-3',kind:SchoolExerciseKind.reverseProblem,title:'Восстанови пропорцию',prompt:'В пропорции 3/5 = x/20 найди x.',difficulty:'Повышенный',acceptedAnswers:['12','двенадцать'],hint:'Во сколько раз 5 превратилось в 20? Во столько же раз увеличь 3.',solutionSteps:['20 ÷ 5 = 4.','x = 3 × 4 = 12.'],explanation:'x = 12.'),
+    ],
+    '9|Физика|Электрические цепи': [
+      SchoolExercise(id:'g9-circuit-1',kind:SchoolExerciseKind.calculation,title:'Мощность прибора',prompt:'Прибор работает при напряжении 220 В и токе 0,5 А. Найди мощность в ваттах.',difficulty:'Базовый',acceptedAnswers:['110','110 вт','110вт'],hint:'Мощность электрического тока: P = U × I.',solutionSteps:['P = U × I.','P = 220 × 0,5 = 110 Вт.'],explanation:'Мощность прибора — 110 Вт.'),
+      SchoolExercise(id:'g9-circuit-2',kind:SchoolExerciseKind.wordProblem,title:'Последовательное соединение',prompt:'Два резистора 4 Ом и 6 Ом соединены последовательно. Найди общее сопротивление.',difficulty:'Средний',acceptedAnswers:['10','10 ом','10ом'],hint:'При последовательном соединении сопротивления складываются.',solutionSteps:['Rобщ = R1 + R2.','Rобщ = 4 + 6 = 10 Ом.'],explanation:'Общее сопротивление равно 10 Ом.'),
+      SchoolExercise(id:'g9-circuit-3',kind:SchoolExerciseKind.errorAnalysis,title:'Проверь рассуждение',prompt:'Ученик утверждает: при последовательном соединении ток через каждый резистор разный. Верно ли это? Ответь да или нет.',difficulty:'Повышенный',acceptedAnswers:['нет'],hint:'В последовательной цепи нет разветвлений.',solutionSteps:['В последовательной цепи заряд проходит через все элементы по одному пути.','Сила тока одинакова на каждом участке.'],explanation:'Нет. При последовательном соединении ток одинаков во всех элементах.'),
     ],
     '5|Математика|Сложение и вычитание дробей': [
       SchoolExercise(id:'g5-frac-1',kind:SchoolExerciseKind.calculation,title:'Общий знаменатель',prompt:'Вычисли: 2/5 + 1/5.',difficulty:'Базовый',acceptedAnswers:['3/5','0.6','0,6'],hint:'Знаменатели уже одинаковые.',solutionSteps:['Складываем числители: 2 + 1 = 3.','Знаменатель 5 оставляем.','Получаем 3/5.'],explanation:'Три пятых — это 0,6.'),
