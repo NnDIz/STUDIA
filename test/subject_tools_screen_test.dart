@@ -7,8 +7,8 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('calculates a linear equation locally and shows steps', (tester) async {
-    await tester.view.setPhysicalSize(const Size(900, 1200));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -24,8 +24,8 @@ void main() {
   });
 
   testWidgets('calculates an IPv4 subnet', (tester) async {
-    await tester.view.setPhysicalSize(const Size(900, 1200));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -42,8 +42,8 @@ void main() {
     expect(find.textContaining('192.168.1.255'), findsOneWidget);
   });
   testWidgets('quadratic equation selection uses quadratic solver', (tester) async {
-    await tester.view.setPhysicalSize(const Size(900, 1200));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
@@ -61,8 +61,8 @@ void main() {
 
 
   testWidgets('chemistry molar mass tool calculates a formula', (tester) async {
-    await tester.view.setPhysicalSize(const Size(900, 1200));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
