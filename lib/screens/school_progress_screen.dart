@@ -3,6 +3,7 @@ import '../data/school_lesson_catalog.dart';
 import '../data/school_progress_store.dart';
 import '../studia_app.dart';
 import 'school_lesson_screen.dart';
+import '../widgets/school_progress_charts.dart';
 
 class SchoolProgressScreen extends StatefulWidget {
   const SchoolProgressScreen({super.key});
@@ -12,7 +13,7 @@ class SchoolProgressScreen extends StatefulWidget {
 }
 
 class _SchoolProgressScreenState extends State<SchoolProgressScreen> {
-  late Future<Map<String, SchoolLessonProgress>> _progress;
+  late Future<_ProgressSnapshot> _progress;
 
   @override
   void initState() {
@@ -21,19 +22,25 @@ class _SchoolProgressScreenState extends State<SchoolProgressScreen> {
   }
 
   void _refresh() {
-    _progress = SchoolProgressStore.load();
+    _progress = _loadProgress();
   }
+
+  Future<_ProgressSnapshot> _loadProgress() async => _ProgressSnapshot(
+    await SchoolProgressStore.load(),
+    await SchoolProgressStore.loadEvents(),
+  );
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Мой прогресс'), backgroundColor: StudiaApp.ink),
-    body: FutureBuilder<Map<String, SchoolLessonProgress>>(
+    body: FutureBuilder<_ProgressSnapshot>(
       future: _progress,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        final records = snapshot.data ?? {};
+        final records = snapshot.data?.records ?? <String, SchoolLessonProgress>{};
+        final events = snapshot.data?.events ?? <SchoolProgressEvent>[];
         final completed = records.values.where((record) => record.completed).length;
         final attempts = records.values.fold<int>(0, (sum, record) => sum + record.attempts);
         final correct = records.values.fold<int>(0, (sum, record) => sum + record.correctAttempts);
@@ -81,6 +88,8 @@ class _SchoolProgressScreenState extends State<SchoolProgressScreen> {
                   style: const TextStyle(color: Colors.white60, fontSize: 10)),
               ]),
             ),
+            const SizedBox(height: 22),
+            SchoolProgressCharts(events: events, records: records),
             const SizedBox(height: 20),
             const Text('ИСТОРИЯ ЗАНЯТИЙ',
               style: TextStyle(color: Colors.white60, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
@@ -147,4 +156,11 @@ class _SchoolProgressScreenState extends State<SchoolProgressScreen> {
       Text(label, style: const TextStyle(color: Colors.white60, fontSize: 9)),
     ]),
   );
+}
+
+
+class _ProgressSnapshot {
+  final Map<String, SchoolLessonProgress> records;
+  final List<SchoolProgressEvent> events;
+  const _ProgressSnapshot(this.records, this.events);
 }
