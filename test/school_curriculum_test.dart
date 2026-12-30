@@ -8,7 +8,9 @@ import 'package:studia/screens/school_learning_screen.dart';
 void main() {
   group('SchoolLessonCatalog', () {
     test('finds curated lessons for representative grades', () {
-      expect(SchoolLessonCatalog.find(1, 'Математика', 'Сложение и вычитание до 10'), isNotNull);\n      expect(SchoolLessonCatalog.find(2, 'Математика', 'Табличное умножение'), isNotNull);\n      expect(SchoolLessonCatalog.find(4, 'Математика', 'Скорость, время и расстояние'), isNotNull);
+      expect(SchoolLessonCatalog.find(1, 'Математика', 'Сложение и вычитание до 10'), isNotNull);
+      expect(SchoolLessonCatalog.find(2, 'Математика', 'Табличное умножение'), isNotNull);
+      expect(SchoolLessonCatalog.find(4, 'Математика', 'Скорость, время и расстояние'), isNotNull);
       expect(SchoolLessonCatalog.find(5, 'Математика', 'Сложение и вычитание дробей'), isNotNull);
       expect(SchoolLessonCatalog.find(8, 'Физика', 'Закон Ома'), isNotNull);
       expect(SchoolLessonCatalog.find(11, 'Алгебра и начала математического анализа', 'Первообразная и интеграл'), isNotNull);
