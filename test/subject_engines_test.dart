@@ -70,6 +70,32 @@ void main() {
   });
 
 
+  group('Calculus and extended physics engines', () {
+    test('calculates definite polynomial integral with Newton-Leibniz', () {
+      final result = DefinitePolynomialIntegralEngine.calculate([0, 0, 1], lower: 0, upper: 3);
+      expect(result.answer, '∫[0; 3] f(x)dx = 9');
+      expect(result.steps[1], contains('Ньютона — Лейбница'));
+    });
+    test('supports reversed integration bounds', () {
+      expect(DefinitePolynomialIntegralEngine.calculate([0, 1], lower: 3, upper: 1).answer, '∫[3; 1] f(x)dx = -4');
+    });
+    test('rejects invalid integration bounds and coefficients', () {
+      expect(() => DefinitePolynomialIntegralEngine.calculate([double.nan], lower: 0, upper: 1), throwsArgumentError);
+    });
+    test('calculates vertical motion', () {
+      final result = FreeFallEngine.calculate(initialHeight: 20, initialVelocity: 0, time: 1);
+      expect(result.answer, 'h = 15.095 м; v = -9.81 м/с');
+    });
+    test('calculates circular motion', () {
+      final result = CircularMotionEngine.calculate(speed: 10, radius: 5);
+      expect(result.answer, contains('aц = 20 м/с²; ω = 2 рад/с'));
+    });
+    test('rejects negative radius and negative time', () {
+      expect(() => CircularMotionEngine.calculate(speed: 2, radius: 0), throwsArgumentError);
+      expect(() => FreeFallEngine.calculate(initialHeight: 2, initialVelocity: 0, time: -1), throwsArgumentError);
+    });
+  });
+
   group('Physics engines', () {
     test('calculates uniformly accelerated motion', () {
       final result = KinematicsEngine.calculate(initialVelocity: 2, acceleration: 3, time: 4);
