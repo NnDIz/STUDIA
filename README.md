@@ -209,3 +209,15 @@ The school lesson flow now records practice outcomes locally:
 - Progress is stored on the current device using shared preferences; it does not require an account or network access and is not synced between devices.
 
 The progress dashboard currently covers the curated offline lesson library. It does not yet track AI-generated sessions, grades, time spent or mastery across every curriculum topic.
+
+
+## Learning analytics and charts (2.2.0)
+
+The school progress dashboard now includes visual analytics:
+- A seven-day activity bar chart based on timestamped answer submissions.
+- A seven-day answer-accuracy line chart; days without attempts are left out of the plotted series.
+- Per-subject answer accuracy based on recorded attempts.
+- Grade 1–11 completion bars based on the prepared offline lesson catalog.
+- Timestamped practice events are stored locally alongside aggregate lesson counters and are cleared with the progress history.
+
+Chart scope is intentionally explicit: daily charts begin collecting data with this version because earlier aggregate records did not preserve individual attempt timestamps. Grade completion represents only the currently prepared offline lessons, not full mastery of every topic in a grade.
