@@ -403,3 +403,79 @@ class ChemistryEngine {
     );
   }
 }
+
+
+class NumberBaseEngine {
+  static SubjectEngineResult convert(String input, {required int fromBase, required int toBase}) {
+    if (fromBase < 2 || fromBase > 36 || toBase < 2 || toBase > 36) throw ArgumentError('Основание системы счисления должно быть от 2 до 36.');
+    final source = input.trim().toUpperCase();
+    if (source.isEmpty || !RegExp(r'^[0-9A-Z]+$').hasMatch(source)) throw ArgumentError('Введи целое число без пробелов и знака.');
+    var value = BigInt.zero;
+    for (final char in source.codeUnits) {
+      final digit = char >= 48 && char <= 57 ? char - 48 : char - 55;
+      if (digit >= fromBase) throw ArgumentError('Цифра ${String.fromCharCode(char)} недопустима для основания $fromBase.');
+      value = value * BigInt.from(fromBase) + BigInt.from(digit);
+    }
+    final converted = value.toRadixString(toBase).toUpperCase();
+    return SubjectEngineResult(title: 'Перевод систем счисления', steps: [
+      'Исходная запись: $source, основание $fromBase.',
+      'Десятичное значение: ${value.toString()}.',
+      'Переводим то же целое число в систему с основанием $toBase.',
+    ], answer: '$source (основание $fromBase) = $converted (основание $toBase)',
+    notes: const ['Поддерживаются целые числа и основания от 2 до 36. Дробные числа и отрицательные значения не поддерживаются.']);
+  }
+}
+
+class MemoryBandwidthEngine {
+  static SubjectEngineResult calculate({required double transferRateMt, required int channels, required int busWidthBits}) {
+    if (!transferRateMt.isFinite || transferRateMt <= 0 || channels < 1 || channels > 16 || busWidthBits < 1 || busWidthBits > 1024) throw ArgumentError('Скорость передачи должна быть положительной; проверь число каналов и ширину шины.');
+    final bandwidth = transferRateMt * 1000000 * channels * busWidthBits / 8 / 1e9;
+    return SubjectEngineResult(title: 'Пропускная способность памяти', steps: [
+      'Формула: скорость передачи × число каналов × ширина шины / 8.',
+      'Подставляем: $transferRateMt млн передач/с × $channels × $busWidthBits бит / 8.',
+      'Переводим байты в гигабайты в секунду.',
+    ], answer: 'Теоретический максимум ≈ ${_n(bandwidth)} ГБ/с',
+    notes: const ['Это теоретическая пиковая величина; реальные результаты ниже из-за накладных расходов. MT/s — скорость передачи, а не физическая тактовая частота.']);
+  }
+}
+
+class PowerSupplyEngine {
+  static SubjectEngineResult calculate({required double cpuWatts, required double gpuWatts, required double otherWatts, double headroomPercent = 30}) {
+    if (![cpuWatts, gpuWatts, otherWatts, headroomPercent].every((v) => v.isFinite) || cpuWatts < 0 || gpuWatts < 0 || otherWatts < 0 || headroomPercent < 0 || headroomPercent > 200) throw ArgumentError('Мощности должны быть неотрицательными, запас — от 0 до 200%.');
+    final base = cpuWatts + gpuWatts + otherWatts;
+    final recommended = base * (1 + headroomPercent / 100);
+    return SubjectEngineResult(title: 'Оценка мощности блока питания', steps: [
+      'Складываем потребление CPU, GPU и остальных компонентов.',
+      'Базовая нагрузка: ${_n(cpuWatts)} + ${_n(gpuWatts)} + ${_n(otherWatts)} = ${_n(base)} Вт.',
+      'Добавляем запас $headroomPercent%.',
+    ], answer: 'Нагрузка: ${_n(base)} Вт; ориентир по номиналу БП: не менее ${_n(recommended)} Вт.',
+    notes: const ['Предварительная оценка, не гарантия совместимости. Учитывай рекомендации GPU, качество БП, разъёмы и пиковые нагрузки.']);
+  }
+}
+
+class VoltageDividerEngine {
+  static SubjectEngineResult calculate({required double inputVoltage, required double upperResistance, required double lowerResistance}) {
+    if (![inputVoltage, upperResistance, lowerResistance].every((v) => v.isFinite) || inputVoltage < 0 || upperResistance <= 0 || lowerResistance <= 0) throw ArgumentError('Напряжение должно быть неотрицательным, сопротивления — положительными.');
+    final output = inputVoltage * lowerResistance / (upperResistance + lowerResistance);
+    final current = inputVoltage / (upperResistance + lowerResistance);
+    return SubjectEngineResult(title: 'Делитель напряжения', steps: [
+      'Формула: Uвых = Uвх × R₂ / (R₁ + R₂).',
+      'Подставляем: Uвых = ${_n(inputVoltage)} × ${_n(lowerResistance)} / (${_n(upperResistance)} + ${_n(lowerResistance)}).',
+      'Ток цепи: I = Uвх / (R₁ + R₂) = ${_n(current)} А.',
+    ], answer: 'Uвых = ${_n(output)} В; I = ${_n(current)} А',
+    notes: const ['Предполагается, что выход не нагружен или нагрузка почти не влияет на делитель.']);
+  }
+}
+
+class ElectricalEnergyEngine {
+  static SubjectEngineResult calculate({required double powerWatts, required double timeHours}) {
+    if (![powerWatts, timeHours].every((v) => v.isFinite) || powerWatts < 0 || timeHours < 0) throw ArgumentError('Мощность и время должны быть неотрицательными.');
+    final wh = powerWatts * timeHours;
+    return SubjectEngineResult(title: 'Электрическая энергия', steps: [
+      'Формула: E = P × t.',
+      'Подставляем: E = ${_n(powerWatts)} Вт × ${_n(timeHours)} ч.',
+      'Переводим ватт-часы в киловатт-часы делением на 1000.',
+    ], answer: 'E = ${_n(wh)} Вт·ч = ${_n(wh / 1000)} кВт·ч',
+    notes: const ['Предполагается постоянная мощность на всём интервале времени.']);
+  }
+}
