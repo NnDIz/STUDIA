@@ -59,4 +59,24 @@ void main() {
     expect(find.text('Действительных корней нет.'), findsOneWidget);
   });
 
+
+  testWidgets('chemistry molar mass tool calculates a formula', (tester) async {
+    await tester.view.setPhysicalSize(const Size(900, 1200));
+    await tester.view.setDevicePixelRatio(1);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: SubjectToolsScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Химия · молярная масса вещества').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'H2SO4');
+    await tester.tap(find.text('Вычислить'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('M(H2SO4) = 98.072 г/моль'), findsOneWidget);
+  });
+
 }
