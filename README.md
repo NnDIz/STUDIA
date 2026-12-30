@@ -197,3 +197,15 @@ Each prepared lesson contains:
 The initial lesson set contains at least one prepared mathematics or science lesson for every grade from 1 through 11, including arithmetic, multiplication, fractions, proportions, equations, speed/distance/time, Pythagorean theorem, Ohm's law, quadratic equations, derivatives and definite integrals. This is a starter library, not complete coverage of every topic yet. Other topics continue to use the grade-aware solver workflow.
 
 The prepared lessons work without an AI provider. Free-form answer evaluation, personalized progress tracking and a complete lesson library remain future work.
+
+
+## Local school progress (2.1.0)
+
+The school lesson flow now records practice outcomes locally:
+- Every submitted answer increments the attempt count.
+- Correct answers increment the correct count and mark the prepared lesson as completed.
+- The progress dashboard shows completed prepared lessons, total attempts, overall answer accuracy and recent lesson history.
+- Learners can reopen a lesson from their history or clear the local history.
+- Progress is stored on the current device using shared preferences; it does not require an account or network access and is not synced between devices.
+
+The progress dashboard currently covers the curated offline lesson library. It does not yet track AI-generated sessions, grades, time spent or mastery across every curriculum topic.
