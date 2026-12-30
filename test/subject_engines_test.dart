@@ -112,4 +112,29 @@ void main() {
     });
   });
 
+
+  group('Chemistry engines', () {
+    test('calculates molar mass from a chemical formula', () {
+      expect(ChemistryEngine.molarMass('H2SO4').answer, 'M(H2SO4) = 98.072 г/моль');
+    });
+    test('supports nested formula groups', () {
+      expect(ChemistryEngine.molarMass('Al2(SO4)3').answer, 'M(Al2(SO4)3) = 342.132 г/моль');
+      expect(ChemistryEngine.molarMass('Ca(OH)2').answer, 'M(Ca(OH)2) = 74.092 г/моль');
+    });
+    test('rejects malformed and unsupported formulas', () {
+      expect(() => ChemistryEngine.molarMass('Ca(OH2'), throwsArgumentError);
+      expect(() => ChemistryEngine.molarMass('Xx2'), throwsArgumentError);
+    });
+    test('calculates amount of substance', () {
+      expect(ChemistryEngine.amountOfSubstance(mass: 18, molarMass: 18).answer, 'n = 1 моль');
+    });
+    test('calculates solution mass fraction', () {
+      expect(ChemistryEngine.massFraction(soluteMass: 10, solutionMass: 200).answer, 'ω = 5 %');
+    });
+    test('rejects impossible solution composition', () {
+      expect(() => ChemistryEngine.massFraction(soluteMass: 201, solutionMass: 200), throwsArgumentError);
+      expect(() => ChemistryEngine.amountOfSubstance(mass: 2, molarMass: 0), throwsArgumentError);
+    });
+  });
+
 }
