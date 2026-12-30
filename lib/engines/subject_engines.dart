@@ -701,7 +701,7 @@ class _BooleanParser {
 
 class CacheAddressEngine {
   static SubjectEngineResult calculate({required int address, required int addressBits, required int cacheSizeBytes, required int lineSizeBytes, required int associativity}) {
-    if (addressBits < 1 || addressBits > 63) throw ArgumentError('Разрядность адреса должна быть от 1 до 63 бит.');
+    if (addressBits < 1 || addressBits > 62) throw ArgumentError('Разрядность адреса должна быть от 1 до 62 бит.');
     if (address < 0 || address >= (1 << addressBits)) throw ArgumentError('Адрес не помещается в выбранную разрядность.');
     bool powerOfTwo(int n) => n > 0 && (n & (n - 1)) == 0;
     if (!powerOfTwo(cacheSizeBytes) || !powerOfTwo(lineSizeBytes) || !powerOfTwo(associativity)) throw ArgumentError('Размер кэша, строки и ассоциативность должны быть степенями двойки.');
