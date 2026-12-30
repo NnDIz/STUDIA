@@ -49,6 +49,9 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   bool get _geometricProgression => _tool.startsWith('Математика · геометрическая прогрессия');
   bool get _logarithm => _tool == 'Математика · логарифм';
   bool get _exponential => _tool == 'Математика · степень';
+  bool get _definiteIntegral => _tool == 'Математика · определённый интеграл';
+  bool get _freeFall => _tool == 'Физика · вертикальное движение';
+  bool get _circularMotion => _tool == 'Физика · движение по окружности';
   bool get _dataSize => _tool == 'Аппаратная часть · объём данных';
   bool get _chemMolar => _tool == 'Химия · молярная масса';
   bool get _chemAmount => _tool == 'Химия · количество вещества';
@@ -89,6 +92,9 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
         result = QuadraticEquationEngine.solve(_number(_a, 'a'), _number(_b, 'b'), _number(_c, 'c'));
       } else if (_system) {
         result = LinearSystem2x2Engine.solve(_number(_a, 'a₁'), _number(_b, 'b₁'), _number(_c, 'c₁'), _number(_a2, 'a₂'), _number(_b2, 'b₂'), _number(_c2, 'c₂'));
+      } else if (_definiteIntegral) {
+        final coefficients = _listNumbers(_poly, 'коэффициенты многочлена');
+        result = DefinitePolynomialIntegralEngine.calculate(coefficients, lower: _number(_a, 'нижний предел'), upper: _number(_b, 'верхний предел'));
       } else if (_polynomial) {
         final coefficients = _poly.text.split(',').map((part) => double.tryParse(part.trim().replaceAll(',', '.'))).toList();
         if (coefficients.isEmpty || coefficients.any((v) => v == null || !v.isFinite)) throw ArgumentError('Введи коэффициенты через запятую, например 1, 2, 3.');
@@ -135,6 +141,10 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
         result = ChemistryEngine.amountOfSubstance(mass: _number(_a, 'm · г'), molarMass: _number(_b, 'M · г/моль'));
       } else if (_chemFraction) {
         result = ChemistryEngine.massFraction(soluteMass: _number(_a, 'масса вещества · г'), solutionMass: _number(_b, 'масса раствора · г'));
+      } else if (_freeFall) {
+        result = FreeFallEngine.calculate(initialHeight: _number(_a, 'h₀'), initialVelocity: _number(_b, 'v₀'), time: _number(_c, 't'));
+      } else if (_circularMotion) {
+        result = CircularMotionEngine.calculate(speed: _number(_a, 'v'), radius: _number(_b, 'r'));
       } else if (_kinematics) {
         result = KinematicsEngine.calculate(initialVelocity: _number(_a, 'v₀'), acceleration: _number(_b, 'a'), time: _number(_c, 't'));
       } else if (_newton) {
@@ -223,6 +233,7 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'Математика · система уравнений', child: Text('Математика · система 2×2')),
               DropdownMenuItem(value: 'Математика · производная многочлена', child: Text('Математика · производная')),
               DropdownMenuItem(value: 'Математика · интеграл многочлена', child: Text('Математика · первообразная')),
+              DropdownMenuItem(value: 'Математика · определённый интеграл', child: Text('Математика · определённый интеграл многочлена')),
               DropdownMenuItem(value: 'Математика · матрица · определитель', child: Text('Математика · определитель матрицы 2×2')),
               DropdownMenuItem(value: 'Математика · матрица · обратная', child: Text('Математика · обратная матрица 2×2')),
               DropdownMenuItem(value: 'Математика · комплексные числа · сложение', child: Text('Математика · комплексные числа · сложение')),
@@ -238,6 +249,8 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'Математика · векторы · скалярное произведение', child: Text('Математика · скалярное произведение')),
               DropdownMenuItem(value: 'Логика · таблица истинности', child: Text('Логика · таблица истинности')),
               DropdownMenuItem(value: 'Физика · кинематика', child: Text('Физика · равноускоренное движение')),
+              DropdownMenuItem(value: 'Физика · вертикальное движение', child: Text('Физика · свободное падение и бросок вверх')),
+              DropdownMenuItem(value: 'Физика · движение по окружности', child: Text('Физика · движение по окружности')),
               DropdownMenuItem(value: 'Физика · второй закон Ньютона', child: Text('Физика · второй закон Ньютона')),
               DropdownMenuItem(value: 'Физика · кинетическая энергия', child: Text('Физика · кинетическая энергия')),
               DropdownMenuItem(value: 'Физика · импульс', child: Text('Физика · импульс тела')),
@@ -265,7 +278,21 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
             onChanged: (value) => setState(() { _tool = value ?? _tool; _result = null; _error = null; }),
           ),
           const SizedBox(height: 16),
-          if (_arithmeticProgression || _geometricProgression) ...[
+          if (_definiteIntegral) ...[
+            const Text('Коэффициенты многочлена и пределы интегрирования', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'Нижний предел a')), const SizedBox(width: 8), Expanded(child: _field(_b, 'Верхний предел b'))]),
+            const SizedBox(height: 8),
+            _field(_poly, 'Коэффициенты: 1, 2, 3', numeric: false),
+          ] else if (_freeFall) ...[
+            const Text('Вертикальное движение: начальная высота, скорость и время', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'h₀ · м')), const SizedBox(width: 8), Expanded(child: _field(_b, 'v₀ · м/с')), const SizedBox(width: 8), Expanded(child: _field(_c, 't · с'))]),
+          ] else if (_circularMotion) ...[
+            const Text('Скорость движения и радиус траектории', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'v · м/с')), const SizedBox(width: 8), Expanded(child: _field(_b, 'r · м'))]),
+          ] else if (_arithmeticProgression || _geometricProgression) ...[
             Text(_arithmeticProgression ? 'Арифметическая прогрессия: a₁, разность d и номер n' : 'Геометрическая прогрессия: b₁, знаменатель q и номер n', style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             Row(children: [Expanded(child: _field(_a, 'Первый член')), const SizedBox(width: 8), Expanded(child: _field(_b, _arithmeticProgression ? 'Разность d' : 'Знаменатель q')), const SizedBox(width: 8), Expanded(child: _field(_c, 'Количество n'))]),
