@@ -129,7 +129,10 @@ class _SchoolLearningScreenState extends State<SchoolLearningScreen> {
             borderRadius: BorderRadius.circular(17),
             border: Border.all(color: const Color(0xFF2A3150)),
           ),
-          child: Theme(
+          child: Material(
+            color: const Color(0xFF14192A),
+            borderRadius: BorderRadius.circular(17),
+            child: Theme(
             data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
               tilePadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
@@ -168,6 +171,7 @@ class _SchoolLearningScreenState extends State<SchoolLearningScreen> {
                   ),
                 )),
               ],
+            ),
             ),
           ),
         )),
