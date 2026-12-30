@@ -212,3 +212,41 @@ double _sqrt(double value) {
   }
   return x;
 }
+
+class KinematicsEngine {
+  static SubjectEngineResult calculate({required double initialVelocity, required double acceleration, required double time}) {
+    if (![initialVelocity, acceleration, time].every((v) => v.isFinite) || time < 0) throw ArgumentError('Значения должны быть конечными, время — неотрицательным.');
+    final velocity = initialVelocity + acceleration * time;
+    final displacement = initialVelocity * time + acceleration * time * time / 2;
+    return SubjectEngineResult(title: 'Равноускоренное движение', steps: [
+      'Скорость: v = v₀ + at.',
+      'Перемещение: s = v₀t + at²/2.',
+      'v = ${_n(initialVelocity)} + ${_n(acceleration)} × ${_n(time)} = ${_n(velocity)} м/с.',
+      's = ${_n(initialVelocity)} × ${_n(time)} + ${_n(acceleration)} × ${_n(time * time)} / 2 = ${_n(displacement)} м.',
+    ], answer: 'Скорость: ${_n(velocity)} м/с; перемещение: ${_n(displacement)} м.', notes: const ['Формулы применимы при постоянном ускорении.']);
+  }
+}
+
+class NewtonSecondLawEngine {
+  static SubjectEngineResult calculate({required double mass, required double acceleration}) {
+    if (![mass, acceleration].every((v) => v.isFinite) || mass < 0) throw ArgumentError('Масса должна быть неотрицательной, значения — конечными.');
+    final force = mass * acceleration;
+    return SubjectEngineResult(title: 'Второй закон Ньютона', steps: ['Формула: F = ma.', 'Подставляем: F = ${_n(mass)} × ${_n(acceleration)}.', 'Вычисляем результирующую силу вдоль выбранной оси.'], answer: 'F = ${_n(force)} Н', notes: const ['Масса — кг, ускорение — м/с².']);
+  }
+}
+
+class WorkEnergyEngine {
+  static SubjectEngineResult calculate({required double mass, required double velocity}) {
+    if (![mass, velocity].every((v) => v.isFinite) || mass < 0) throw ArgumentError('Масса должна быть неотрицательной, значения — конечными.');
+    final energy = mass * velocity * velocity / 2;
+    return SubjectEngineResult(title: 'Кинетическая энергия', steps: ['Формула: Eₖ = mv²/2.', 'Подставляем: Eₖ = ${_n(mass)} × ${_n(velocity)}² / 2.', 'Вычисляем энергию движения.'], answer: 'Eₖ = ${_n(energy)} Дж', notes: const ['Масса — кг, скорость — м/с.']);
+  }
+}
+
+class MomentumEngine {
+  static SubjectEngineResult calculate({required double mass, required double velocity}) {
+    if (![mass, velocity].every((v) => v.isFinite) || mass < 0) throw ArgumentError('Масса должна быть неотрицательной, значения — конечными.');
+    final momentum = mass * velocity;
+    return SubjectEngineResult(title: 'Импульс тела', steps: ['Формула: p = mv.', 'Подставляем: p = ${_n(mass)} × ${_n(velocity)}.', 'Знак импульса совпадает с направлением скорости.'], answer: 'p = ${_n(momentum)} кг·м/с', notes: const ['Масса — кг, скорость — м/с.']);
+  }
+}
