@@ -138,7 +138,77 @@ class Ipv4SubnetEngine {
 
 String _n(double value) {
   if (value == value.roundToDouble()) return value.toStringAsFixed(0);
-  return value.toStringAsPrecision(8).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\., '');
+  return value.toStringAsPrecision(8).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
 }
-), '');
+
+class QuadraticEquationEngine {
+  static SubjectEngineResult solve(double a, double b, double c) {
+    if (![a, b, c].every((v) => v.isFinite)) throw ArgumentError('Коэффициенты должны быть конечными числами.');
+    if (a == 0) return LinearEquationEngine.solve(b, c, 0);
+    final d = b * b - 4 * a * c;
+    final steps = ['Исходное уравнение: ' + _n(a) + 'x² + ' + _n(b) + 'x + ' + _n(c) + ' = 0.', 'Вычисляем дискриминант: D = b² − 4ac.', 'D = ' + _n(b) + '² − 4 × ' + _n(a) + ' × ' + _n(c) + ' = ' + _n(d) + '.'];
+    if (d < 0) return SubjectEngineResult(title: 'Квадратное уравнение', steps: [...steps, 'Так как D < 0, действительных корней нет.'], answer: 'Действительных корней нет.', notes: const ['Комплексные корни пока не вычисляются.']);
+    if (d == 0) {
+      final x = -b / (2 * a);
+      return SubjectEngineResult(title: 'Квадратное уравнение', steps: [...steps, 'D = 0, поэтому один двукратный корень: x = −b / (2a) = ' + _n(x) + '.'], answer: 'x = ' + _n(x));
+    }
+    final root = _sqrt(d);
+    final x1 = (-b - root) / (2 * a);
+    final x2 = (-b + root) / (2 * a);
+    return SubjectEngineResult(title: 'Квадратное уравнение', steps: [...steps, 'D > 0, поэтому два действительных корня.', 'x₁ = (−b − √D) / (2a) = ' + _n(x1) + '.', 'x₂ = (−b + √D) / (2a) = ' + _n(x2) + '.'], answer: 'x₁ = ' + _n(x1) + '; x₂ = ' + _n(x2));
+  }
+}
+
+class LinearSystem2x2Engine {
+  static SubjectEngineResult solve(double a1, double b1, double c1, double a2, double b2, double c2) {
+    if (![a1, b1, c1, a2, b2, c2].every((v) => v.isFinite)) throw ArgumentError('Все коэффициенты должны быть конечными числами.');
+    final det = a1 * b2 - a2 * b1;
+    final dx = c1 * b2 - c2 * b1;
+    final dy = a1 * c2 - a2 * c1;
+    final steps = ['Записываем систему: ' + _n(a1) + 'x + ' + _n(b1) + 'y = ' + _n(c1) + '; ' + _n(a2) + 'x + ' + _n(b2) + 'y = ' + _n(c2) + '.', 'Главный определитель Δ = a₁b₂ − a₂b₁ = ' + _n(det) + '.'];
+    if (det == 0) {
+      final consistent = dx == 0 && dy == 0;
+      return SubjectEngineResult(title: 'Система двух линейных уравнений', steps: [...steps, 'Δ = 0: единственного решения нет.', if (consistent) 'Δx и Δy также равны нулю.' else 'Хотя бы один из определителей Δx или Δy не равен нулю.'], answer: consistent ? 'Система зависимая: бесконечно много решений или вырожденный случай.' : 'Система несовместна: решений нет.');
+    }
+    final x = dx / det;
+    final y = dy / det;
+    return SubjectEngineResult(title: 'Система двух линейных уравнений', steps: [...steps, 'Δx = ' + _n(dx) + '; Δy = ' + _n(dy) + '.', 'По формулам Крамера: x = Δx / Δ = ' + _n(x) + '; y = Δy / Δ = ' + _n(y) + '.'], answer: 'x = ' + _n(x) + '; y = ' + _n(y));
+  }
+}
+
+class PolynomialEngine {
+  static SubjectEngineResult derivative(List<double> coefficients) {
+    if (coefficients.isEmpty || !coefficients.every((v) => v.isFinite)) throw ArgumentError('Укажи конечные коэффициенты многочлена.');
+    final terms = <String>[];
+    final steps = <String>[];
+    for (var power = 1; power < coefficients.length; power++) {
+      final value = coefficients[power] * power;
+      if (value != 0) terms.add(_n(value) + 'x' + (power == 1 ? '' : '^' + (power - 1).toString()));
+      steps.add('d/dx (' + _n(coefficients[power]) + 'x^' + power.toString() + ') = ' + _n(value) + 'x^' + (power - 1).toString() + '.');
+    }
+    return SubjectEngineResult(title: 'Производная многочлена', steps: ['Применяем правило степени: (axⁿ)′ = anxⁿ⁻¹.', ...steps], answer: terms.isEmpty ? 'f′(x) = 0' : 'f′(x) = ' + terms.reversed.join(' + '), notes: const ['Коэффициенты вводятся от свободного члена к старшей степени.']);
+  }
+
+  static SubjectEngineResult integral(List<double> coefficients) {
+    if (coefficients.isEmpty || !coefficients.every((v) => v.isFinite)) throw ArgumentError('Укажи конечные коэффициенты многочлена.');
+    final terms = <String>[];
+    final steps = <String>[];
+    for (var power = 0; power < coefficients.length; power++) {
+      final nextPower = power + 1;
+      final value = coefficients[power] / nextPower;
+      if (value != 0) terms.add(_n(value) + 'x' + (nextPower == 1 ? '' : '^' + nextPower.toString()));
+      steps.add('∫ ' + _n(coefficients[power]) + 'x^' + power.toString() + ' dx = ' + _n(value) + 'x^' + nextPower.toString() + '.');
+    }
+    return SubjectEngineResult(title: 'Первообразная многочлена', steps: ['Применяем правило: ∫ axⁿ dx = axⁿ⁺¹/(n+1) + C.', ...steps], answer: 'F(x) = ' + (terms.isEmpty ? '0' : terms.reversed.join(' + ')) + ' + C', notes: const ['Добавлена произвольная константа интегрирования C.']);
+  }
+}
+
+double _sqrt(double value) {
+  var x = value > 1 ? value : 1.0;
+  for (var i = 0; i < 80; i++) {
+    final next = (x + value / x) / 2;
+    if ((next - x).abs() < 1e-14) return next;
+    x = next;
+  }
+  return x;
 }
