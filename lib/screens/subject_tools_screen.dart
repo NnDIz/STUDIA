@@ -32,6 +32,9 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   bool get _parallel => _tool == 'Электротехника · параллельное соединение';
   bool get _kirchhoff => _tool == 'Электротехника · первый закон Кирхгофа';
   bool get _electrical => _power || _series || _parallel || _kirchhoff;
+  bool get _chemMolar => _tool == 'Химия · молярная масса';
+  bool get _chemAmount => _tool == 'Химия · количество вещества';
+  bool get _chemFraction => _tool == 'Химия · массовая доля раствора';
   bool get _kinematics => _tool.startsWith('Физика · кинематика');
   bool get _newton => _tool.startsWith('Физика · второй закон');
   bool get _energy => _tool.startsWith('Физика · кинетическая энергия');
@@ -73,6 +76,12 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
         if (coefficients.isEmpty || coefficients.any((v) => v == null || !v.isFinite)) throw ArgumentError('Введи коэффициенты через запятую, например 1, 2, 3.');
         final values = coefficients.cast<double>();
         result = _tool.startsWith('Математика · производная') ? PolynomialEngine.derivative(values) : PolynomialEngine.integral(values);
+      } else if (_chemMolar) {
+        result = ChemistryEngine.molarMass(_poly.text);
+      } else if (_chemAmount) {
+        result = ChemistryEngine.amountOfSubstance(mass: _number(_a, 'm · г'), molarMass: _number(_b, 'M · г/моль'));
+      } else if (_chemFraction) {
+        result = ChemistryEngine.massFraction(soluteMass: _number(_a, 'масса вещества · г'), solutionMass: _number(_b, 'масса раствора · г'));
       } else if (_kinematics) {
         result = KinematicsEngine.calculate(initialVelocity: _number(_a, 'v₀'), acceleration: _number(_b, 'a'), time: _number(_c, 't'));
       } else if (_newton) {
@@ -154,6 +163,9 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'Электротехника · последовательное соединение', child: Text('Электротехника · последовательное соединение')),
               DropdownMenuItem(value: 'Электротехника · параллельное соединение', child: Text('Электротехника · параллельное соединение')),
               DropdownMenuItem(value: 'Электротехника · первый закон Кирхгофа', child: Text('Электротехника · первый закон Кирхгофа')),
+              DropdownMenuItem(value: 'Химия · молярная масса', child: Text('Химия · молярная масса вещества')),
+              DropdownMenuItem(value: 'Химия · количество вещества', child: Text('Химия · количество вещества')),
+              DropdownMenuItem(value: 'Химия · массовая доля раствора', child: Text('Химия · массовая доля раствора')),
               DropdownMenuItem(value: 'Сети · IPv4-подсеть', child: Text('Сети · IPv4-подсеть')),
             ],
             onChanged: (value) => setState(() { _tool = value ?? _tool; _result = null; _error = null; }),
@@ -183,6 +195,20 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
             const Text('Коэффициенты от свободного члена к старшей степени', style: TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 10),
             _field(_poly, 'Например: 1, 2, 3', numeric: false),
+          ] else if (_chemMolar) ...[
+            const Text('Введи формулу вещества с индексами цифрами', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            const Text('Поддерживаются формулы и круглые скобки: H2SO4, Ca(OH)2, Al2(SO4)3.', style: TextStyle(color: Colors.white60, fontSize: 11)),
+            const SizedBox(height: 10),
+            _field(_poly, 'Химическая формула', numeric: false),
+          ] else if (_chemAmount) ...[
+            const Text('Найди количество вещества по массе и молярной массе', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'm · г')), const SizedBox(width: 8), Expanded(child: _field(_b, 'M · г/моль'))]),
+          ] else if (_chemFraction) ...[
+            const Text('Массовая доля растворённого вещества', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'Вещество · г')), const SizedBox(width: 8), Expanded(child: _field(_b, 'Раствор · г'))]),
           ] else if (_physics) ...[
             Text(_kinematics ? 'Начальная скорость, ускорение и время' : _newton ? 'Масса и ускорение' : _energy ? 'Масса и скорость' : 'Масса и скорость', style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
