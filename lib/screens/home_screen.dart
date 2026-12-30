@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'import_screen.dart';
+import 'subject_tools_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../services/ai_solver_service.dart';
@@ -393,6 +394,12 @@ class _HomeScreenState extends State<HomeScreen> {
     ])),
     const SizedBox(height:16),
     TextField(controller:_search,onChanged:(v)=>setState(()=>_filter=v.toLowerCase().trim()),decoration:InputDecoration(prefixIcon:const Icon(Icons.search_rounded),hintText:'Предмет, тема или задача…',suffixIcon:_filter.isEmpty?null:IconButton(icon:const Icon(Icons.close_rounded),onPressed:(){_search.clear();setState(()=>_filter='');}))),
+    const SizedBox(height:12),
+    Align(alignment:Alignment.centerLeft,child:FilledButton.tonalIcon(
+      onPressed:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>const SubjectToolsScreen())),
+      icon:const Icon(Icons.calculate_rounded,size:18),
+      label:const Text('Открыть быстрые расчёты'),
+    )),
     const SizedBox(height:15),
     ...SubjectCatalog.groups.map((group){
       final category=group['category'] as String;
