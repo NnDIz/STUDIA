@@ -519,17 +519,17 @@ class ComplexNumberEngine {
     late final String formula, symbol;
     switch (operation) {
       case 'add':
-        real = a + c; imaginary = b + d; formula = '(a + c) + (b + d)i'; symbol = 'сложение';
+        real = a + c; imaginary = b + d; formula = '(a + c) + (b + d)i'; symbol = 'сложение'; break;
       case 'subtract':
-        real = a - c; imaginary = b - d; formula = '(a − c) + (b − d)i'; symbol = 'вычитание';
+        real = a - c; imaginary = b - d; formula = '(a − c) + (b − d)i'; symbol = 'вычитание'; break;
       case 'multiply':
-        real = a * c - b * d; imaginary = a * d + b * c; formula = '(ac − bd) + (ad + bc)i'; symbol = 'умножение';
+        real = a * c - b * d; imaginary = a * d + b * c; formula = '(ac − bd) + (ad + bc)i'; symbol = 'умножение'; break;
       case 'divide':
         final denominator = c * c + d * d;
         if (denominator == 0) throw ArgumentError('Деление на ноль: второе комплексное число равно 0 + 0i.');
         real = (a * c + b * d) / denominator;
         imaginary = (b * c - a * d) / denominator;
-        formula = '((ac + bd) / (c² + d²)) + ((bc − ad) / (c² + d²))i'; symbol = 'деление';
+        formula = '((ac + bd) / (c² + d²)) + ((bc − ad) / (c² + d²))i'; symbol = 'деление'; break;
       default:
         throw ArgumentError('Неизвестная операция с комплексными числами.');
     }
