@@ -61,7 +61,7 @@ void main() {
       expect(LinearSystem2x2Engine.solve(1, 1, 2, 2, 2, 5).answer, contains('решений нет'));
     });
     test('calculates polynomial derivative', () {
-      expect(PolynomialEngine.derivative([1, 2, 3]).answer, 'f′(x) = 6x^1 + 2x');
+      expect(PolynomialEngine.derivative([1, 2, 3]).answer, 'f′(x) = 6x + 2');
     });
     test('calculates polynomial antiderivative', () {
       expect(PolynomialEngine.integral([2, 2]).answer, 'F(x) = 1x^2 + 2x + C');
