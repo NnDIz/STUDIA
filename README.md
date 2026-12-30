@@ -114,3 +114,8 @@ See [backend/worker/README.md](backend/worker/README.md) for deployment, server-
 ### Physics tools (0.9)
 
 The local subject toolkit now includes uniformly accelerated motion, Newton's second law, kinetic energy, and momentum calculators. Inputs use SI units; each result includes the formula, substitution, and answer. These deterministic calculators run on-device and do not require an AI provider.
+
+
+### Electrical engineering tools (1.0)
+
+The local solver now includes electrical power (P = UI), equivalent resistance for series and parallel resistor networks, and a first-law-of-Kirchhoff node-current balance checker. Resistor values must be positive; branch-current magnitudes must be non-negative. Inputs are processed locally.
