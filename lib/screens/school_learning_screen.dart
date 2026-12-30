@@ -31,7 +31,7 @@ class _SchoolLearningScreenState extends State<SchoolLearningScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final subjects = SchoolCurriculum.forGrade(_grade).where((subject) {
+    final subjects = [...SchoolCurriculum.forGrade(_grade), ...SchoolCurriculum.additionalForGrade(_grade)].where((subject) {
       final haystack = '${subject.name} ${subject.description} ${subject.topics.join(' ')}'.toLowerCase();
       return haystack.contains(_query);
     }).toList();
