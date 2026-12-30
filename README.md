@@ -155,3 +155,12 @@ Capacitance inputs in the UI are expressed in microfarads; internal calculations
 ## Mathematics tools (1.7.0)
 
 The local subject toolkit now includes arithmetic and geometric progression term/sum calculators, logarithms with arbitrary valid bases, and real-valued exponentiation. Domain checks and overflow guards are included. Ohm's law now explicitly rejects the indeterminate zero-voltage/zero-resistance case instead of allowing an undefined current.
+
+
+## Calculus and extended physics tools (1.8.0)
+
+- Definite polynomial integration using the Newton–Leibniz formula, with arbitrary finite bounds and coefficient validation.
+- Vertical motion under gravity: height and velocity after a selected time, with an explicit no-air-resistance model.
+- Uniform circular motion: centripetal acceleration, angular velocity and rotation frequency.
+
+Each tool is deterministic and local. Inputs and outputs use SI units; invalid domains and numeric overflow are rejected.
