@@ -89,4 +89,27 @@ void main() {
     });
   });
 
+
+  group('Electrical engineering engines', () {
+    test('calculates electrical power', () {
+      expect(ElectricalPowerEngine.calculate(voltage: 12, current: 2).answer, 'P = 24 Вт');
+    });
+    test('calculates series resistance', () {
+      expect(ResistorNetworkEngine.series([10, 20, 30]).answer, 'Rобщ = 60 Ом');
+    });
+    test('calculates parallel resistance', () {
+      expect(ResistorNetworkEngine.parallel([10, 10]).answer, 'Rобщ = 5 Ом');
+    });
+    test('checks Kirchhoff current balance', () {
+      expect(KirchhoffCurrentEngine.calculate(entering: [2, 1], leaving: [1, 2]).answer, 'Баланс соблюдён: токи равны.');
+    });
+    test('reports unbalanced currents', () {
+      expect(KirchhoffCurrentEngine.calculate(entering: [3], leaving: [2]).answer, contains('не соблюдён'));
+    });
+    test('rejects invalid resistor values', () {
+      expect(() => ResistorNetworkEngine.series([10, 0]), throwsArgumentError);
+      expect(() => ResistorNetworkEngine.parallel([10]), throwsArgumentError);
+    });
+  });
+
 }
