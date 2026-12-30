@@ -46,11 +46,12 @@ class SchoolProgressStore {
     if (raw == null || raw.isEmpty) return {};
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      return {
-        for (final item in decoded)
-          SchoolLessonProgress.fromJson(item as Map<String, dynamic>).lessonKey:
-              SchoolLessonProgress.fromJson(item as Map<String, dynamic>),
-      };
+      final records = <String, SchoolLessonProgress>{};
+      for (final item in decoded) {
+        final record = SchoolLessonProgress.fromJson(item as Map<String, dynamic>);
+        records[record.lessonKey] = record;
+      }
+      return records;
     } on FormatException {
       return {};
     } on TypeError {
