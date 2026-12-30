@@ -89,7 +89,13 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
       } else if (_kirchhoff) {
         final parts = _poly.text.split(';');
         if (parts.length != 2) throw ArgumentError('Введи токи через запятую в формате: входящие; выходящие.');
-        List<double> parseSide(String part) => part.split(',').map((v) => double.tryParse(v.trim())).toList().cast<double>();
+        List<double> parseSide(String part) {
+          final parsed = part.split(',').map((v) => double.tryParse(v.trim())).toList();
+          if (parsed.isEmpty || parsed.any((v) => v == null || !v.isFinite)) {
+            throw ArgumentError('В каждой группе токи должны быть числами через запятую.');
+          }
+          return parsed.cast<double>();
+        }
         result = KirchhoffCurrentEngine.calculate(entering: parseSide(parts[0]), leaving: parseSide(parts[1]));
       } else if (_ohm) {
         result = OhmsLawEngine.calculate(
