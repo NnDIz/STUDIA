@@ -25,7 +25,7 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   SubjectEngineResult? _result;
   String? _error;
 
-  bool get _math => _tool.startsWith('Математика');
+  bool get _math => _tool == 'Математика · линейное уравнение';
   bool get _ohm => _tool.startsWith('Электротехника');
   bool get _quadratic => _tool.startsWith('Математика · квадратное');
   bool get _system => _tool.startsWith('Математика · система');
