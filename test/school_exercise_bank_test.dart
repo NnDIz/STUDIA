@@ -33,4 +33,27 @@ void main() {
       }
     }
   });
+  test('supports multiple-choice and error-analysis exercise formats', () {
+    final gradeTwo = SchoolLessonCatalog.find(2, 'Математика', 'Табличное умножение')!;
+    final choice = SchoolExerciseBank.forLesson(gradeTwo).firstWhere(
+      (exercise) => exercise.kind == SchoolExerciseKind.multipleChoice,
+    );
+    expect(choice.options, hasLength(3));
+    expect(choice.check('6 + 6 + 6'), isTrue);
+    expect(choice.check('6 + 3'), isFalse);
+
+    final gradeThree = SchoolLessonCatalog.find(3, 'Математика', 'Таблица умножения и деления')!;
+    final errorTask = SchoolExerciseBank.forLesson(gradeThree).firstWhere(
+      (exercise) => exercise.kind == SchoolExerciseKind.errorAnalysis,
+    );
+    expect(errorTask.check('1'), isTrue);
+  });
+
+  test('expands practice across all prepared lesson topics', () {
+    for (final lesson in SchoolLessonCatalog.lessons) {
+      expect(SchoolExerciseBank.forLesson(lesson).length, greaterThanOrEqualTo(3),
+        reason: 'Missing varied tasks for ${lesson.grade} grade: ${lesson.topic}');
+    }
+  });
+
 }
