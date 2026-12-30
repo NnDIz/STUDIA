@@ -62,17 +62,24 @@ void main() {
 
     expect(find.text('Мой прогресс'), findsOneWidget);
     expect(find.text('Освоено уроков'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('ГРАФИКИ ОБУЧЕНИЯ'), 400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ГРАФИКИ ОБУЧЕНИЯ'), findsOneWidget);
+    expect(find.text('Активность за 7 дней'), findsOneWidget);
+    expect(find.text('Точность по предметам'), findsOneWidget);
+    expect(find.text('Освоение по классам'), findsOneWidget);
+
     await tester.scrollUntilVisible(
       find.text('Линейные уравнения'), 500,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(find.text('Линейные уравнения'), findsOneWidget);
-    expect(find.text('100%'), findsOneWidget);
-    expect(find.text('ГРАФИКИ ОБУЧЕНИЯ'), findsOneWidget);
-    expect(find.text('Активность за 7 дней'), findsOneWidget);
-    expect(find.text('Точность по предметам'), findsOneWidget);
-    expect(find.text('Освоение по классам'), findsOneWidget);
   });
 
 }
