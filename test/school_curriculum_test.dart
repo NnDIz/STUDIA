@@ -121,7 +121,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('ПРОВЕРЬ СЕБЯ'));
+    await tester.scrollUntilVisible(
+      find.text('ПРОВЕРЬ СЕБЯ'), 400,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('ПРОВЕРЬ СЕБЯ'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '5');
