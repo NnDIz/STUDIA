@@ -62,6 +62,11 @@ void main() {
 
     expect(find.text('Мой прогресс'), findsOneWidget);
     expect(find.text('Освоено уроков'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Линейные уравнения'), 500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Линейные уравнения'), findsOneWidget);
     expect(find.text('100%'), findsOneWidget);
     expect(find.text('ГРАФИКИ ОБУЧЕНИЯ'), findsOneWidget);
