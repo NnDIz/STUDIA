@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:studia/data/school_curriculum.dart';
+import 'package:studia/screens/school_learning_screen.dart';
+
+void main() {
+  group('SchoolCurriculum', () {
+    test('provides subjects and topics for every grade 1 through 11', () {
+      for (var grade = 1; grade <= 11; grade++) {
+        final subjects = SchoolCurriculum.forGrade(grade);
+        expect(subjects, isNotEmpty, reason: 'Grade $grade has no subjects');
+        expect(subjects.every((subject) => subject.topics.isNotEmpty), isTrue);
+      }
+    });
+
+    test('separates primary, middle and senior school stages', () {
+      expect(SchoolCurriculum.stages['Начальная школа'], [1, 2, 3, 4]);
+      expect(SchoolCurriculum.stages['Основная школа'], [5, 6, 7, 8, 9]);
+      expect(SchoolCurriculum.stages['Старшая школа'], [10, 11]);
+    });
+
+    test('includes grade-appropriate mathematics progression', () {
+      expect(SchoolCurriculum.forGrade(1).firstWhere((s) => s.name == 'Математика').topics,
+          contains('Сложение и вычитание до 10'));
+      expect(SchoolCurriculum.forGrade(9).firstWhere((s) => s.name == 'Алгебра').topics,
+          contains('Арифметическая прогрессия'));
+      expect(SchoolCurriculum.forGrade(11).firstWhere((s) => s.name.startsWith('Алгебра')).topics,
+          contains('Первообразная и интеграл'));
+    });
+
+    test('returns no subjects outside school grades', () {
+      expect(SchoolCurriculum.forGrade(0), isEmpty);
+      expect(SchoolCurriculum.forGrade(12), isEmpty);
+    });
+  });
+
+  testWidgets('school screen passes selected grade, subject, topic and learning mode',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    String? selectedSubject;
+    String? selectedPrompt;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SchoolLearningScreen(onTaskSelected: (subject, prompt) {
+          selectedSubject = subject;
+          selectedPrompt = prompt;
+        }),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('9 класс'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Алгебра').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Арифметическая прогрессия').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Объяснить тему с нуля'));
+    await tester.pumpAndSettle();
+
+    expect(selectedSubject, 'Алгебра');
+    expect(selectedPrompt, contains('Арифметическая прогрессия'));
+    expect(selectedPrompt, contains('Объяснить тему с нуля'));
+  });
+}
