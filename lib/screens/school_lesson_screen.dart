@@ -102,7 +102,7 @@ class _SchoolLessonScreenState extends State<SchoolLessonScreen> {
                         child: Text('${entry.key + 1}', style: const TextStyle(color: StudiaApp.cyan, fontSize: 10, fontWeight: FontWeight.w900)),
                       ),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(entry.value, style: const TextStyle(fontSize: 12, height: 1.5, color: Colors.white80))),
+                      Expanded(child: Text(entry.value, style: TextStyle(fontSize: 12, height: 1.5, color: Colors.white.withValues(alpha: .8)))),
                     ],
                   ),
                 )),
@@ -163,7 +163,7 @@ class _SchoolLessonScreenState extends State<SchoolLessonScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(lesson.explanation, style: const TextStyle(fontSize: 12, height: 1.5, color: Colors.white80)),
+                        Text(lesson.explanation, style: TextStyle(fontSize: 12, height: 1.5, color: Colors.white.withValues(alpha: .8))),
                       ],
                     ),
                   ),
@@ -201,7 +201,7 @@ class _SchoolLessonScreenState extends State<SchoolLessonScreen> {
       children: [
         Text('$number.', style: const TextStyle(color: StudiaApp.cyan, fontWeight: FontWeight.w900)),
         const SizedBox(width: 9),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 12, height: 1.45, color: Colors.white80))),
+        Expanded(child: Text(text, style: TextStyle(fontSize: 12, height: 1.45, color: Colors.white.withValues(alpha: .8)))),
       ],
     ),
   );
