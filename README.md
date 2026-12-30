@@ -124,3 +124,8 @@ The local solver now includes electrical power (P = UI), equivalent resistance f
 ### Chemistry tools (1.1)
 
 The local chemistry toolkit includes a molar-mass calculator with formula parsing (element symbols, integer subscripts and nested parentheses), amount-of-substance calculation (n = m / M), and solution mass fraction (ω = m(solute) / m(solution)). The built-in atomic-mass table covers common school-level elements; unsupported elements are reported explicitly rather than guessed. Inputs use grams and g/mol, and all calculations run locally.
+
+
+### Expanded college subject catalogue (1.2)
+
+The subject catalogue now includes dedicated entries for the user's college-style curriculum: Elements of Higher Mathematics, Fundamentals of Electrical Engineering, Information Technology, Hardware Architecture, Operating Systems and Environments, Engineering Computer Graphics, Professional Foreign Language, and Physical Education. Each entry contains topic areas and task types so it can be selected directly from the solver and searched in the Subjects workspace. Existing broad subjects remain available alongside these course-specific entries.
