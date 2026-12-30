@@ -103,7 +103,10 @@ class _SchoolProgressScreenState extends State<SchoolProgressScreen> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(color: StudiaApp.panel, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF252B45))),
-                child: ListTile(
+                child: Material(
+                  color: StudiaApp.panel,
+                  borderRadius: BorderRadius.circular(14),
+                  child: ListTile(
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchoolLessonScreen(lesson: lesson))).then((_) {
                     if (mounted) setState(_refresh);
                   }),
@@ -114,6 +117,7 @@ class _SchoolProgressScreenState extends State<SchoolProgressScreen> {
                     style: const TextStyle(color: Colors.white54, fontSize: 10, height: 1.5)),
                   isThreeLine: true,
                   trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white38),
+                  ),
                 ),
               );
             }),
