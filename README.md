@@ -14,7 +14,7 @@
 
 ## Текущий статус
 
-**STUDIA 0.8.0 — Expanded Mathematics Engines preview.**
+**STUDIA 1.1.0 — Mathematics, Physics, Electrical Engineering & Chemistry preview.**
 
 Уже реализовано:
 - Адаптивная навигация: боковая панель на широких экранах и нижняя панель на телефонах.
@@ -119,3 +119,8 @@ The local subject toolkit now includes uniformly accelerated motion, Newton's se
 ### Electrical engineering tools (1.0)
 
 The local solver now includes electrical power (P = UI), equivalent resistance for series and parallel resistor networks, and a first-law-of-Kirchhoff node-current balance checker. Resistor values must be positive; branch-current magnitudes must be non-negative. Inputs are processed locally.
+
+
+### Chemistry tools (1.1)
+
+The local chemistry toolkit includes a molar-mass calculator with formula parsing (element symbols, integer subscripts and nested parentheses), amount-of-substance calculation (n = m / M), and solution mass fraction (ω = m(solute) / m(solution)). The built-in atomic-mass table covers common school-level elements; unsupported elements are reported explicitly rather than guessed. Inputs use grams and g/mol, and all calculations run locally.
