@@ -36,6 +36,9 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   bool get _numberBase => _tool == 'ИТ · системы счисления';
   bool get _bandwidth => _tool == 'Аппаратная часть · пропускная способность памяти';
   bool get _psu => _tool == 'Аппаратная часть · мощность БП';
+  bool get _matrix => _tool.startsWith('Математика · матрица');
+  bool get _complex => _tool.startsWith('Математика · комплексные числа');
+  bool get _dataSize => _tool == 'Аппаратная часть · объём данных';
   bool get _electrical => _power || _series || _parallel || _kirchhoff;
   bool get _chemMolar => _tool == 'Химия · молярная масса';
   bool get _chemAmount => _tool == 'Химия · количество вещества';
@@ -81,6 +84,13 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
         if (coefficients.isEmpty || coefficients.any((v) => v == null || !v.isFinite)) throw ArgumentError('Введи коэффициенты через запятую, например 1, 2, 3.');
         final values = coefficients.cast<double>();
         result = _tool.startsWith('Математика · производная') ? PolynomialEngine.derivative(values) : PolynomialEngine.integral(values);
+      } else if (_matrix) {
+        result = Matrix2x2Engine.calculate(_poly.text, operation: _tool.endsWith('определитель') ? 'determinant' : 'inverse');
+      } else if (_complex) {
+        final operation = _tool.endsWith('сложение') ? 'add' : _tool.endsWith('вычитание') ? 'subtract' : _tool.endsWith('умножение') ? 'multiply' : 'divide';
+        result = ComplexNumberEngine.calculate(real1: _number(_a, 'Re z₁'), imaginary1: _number(_b, 'Im z₁'), real2: _number(_c, 'Re z₂'), imaginary2: _number(_a2, 'Im z₂'), operation: operation);
+      } else if (_dataSize) {
+        result = DataSizeEngine.calculate(bytes: _number(_a, 'байты'));
       } else if (_chemMolar) {
         result = ChemistryEngine.molarMass(_poly.text);
       } else if (_chemAmount) {
@@ -169,6 +179,12 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'Математика · система уравнений', child: Text('Математика · система 2×2')),
               DropdownMenuItem(value: 'Математика · производная многочлена', child: Text('Математика · производная')),
               DropdownMenuItem(value: 'Математика · интеграл многочлена', child: Text('Математика · первообразная')),
+              DropdownMenuItem(value: 'Математика · матрица · определитель', child: Text('Математика · определитель матрицы 2×2')),
+              DropdownMenuItem(value: 'Математика · матрица · обратная', child: Text('Математика · обратная матрица 2×2')),
+              DropdownMenuItem(value: 'Математика · комплексные числа · сложение', child: Text('Математика · комплексные числа · сложение')),
+              DropdownMenuItem(value: 'Математика · комплексные числа · вычитание', child: Text('Математика · комплексные числа · вычитание')),
+              DropdownMenuItem(value: 'Математика · комплексные числа · умножение', child: Text('Математика · комплексные числа · умножение')),
+              DropdownMenuItem(value: 'Математика · комплексные числа · деление', child: Text('Математика · комплексные числа · деление')),
               DropdownMenuItem(value: 'Физика · кинематика', child: Text('Физика · равноускоренное движение')),
               DropdownMenuItem(value: 'Физика · второй закон Ньютона', child: Text('Физика · второй закон Ньютона')),
               DropdownMenuItem(value: 'Физика · кинетическая энергия', child: Text('Физика · кинетическая энергия')),
@@ -183,6 +199,7 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'ИТ · системы счисления', child: Text('ИТ · перевод систем счисления')),
               DropdownMenuItem(value: 'Аппаратная часть · пропускная способность памяти', child: Text('Аппаратная часть · пропускная способность памяти')),
               DropdownMenuItem(value: 'Аппаратная часть · мощность БП', child: Text('Аппаратная часть · оценка мощности БП')),
+              DropdownMenuItem(value: 'Аппаратная часть · объём данных', child: Text('Аппаратная часть · единицы объёма данных')),
               DropdownMenuItem(value: 'Химия · молярная масса', child: Text('Химия · молярная масса вещества')),
               DropdownMenuItem(value: 'Химия · количество вещества', child: Text('Химия · количество вещества')),
               DropdownMenuItem(value: 'Химия · массовая доля раствора', child: Text('Химия · массовая доля раствора')),
@@ -215,6 +232,20 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
             const Text('Коэффициенты от свободного члена к старшей степени', style: TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 10),
             _field(_poly, 'Например: 1, 2, 3', numeric: false),
+          ] else if (_matrix) ...[
+            const Text('Введи матрицу 2×2: две строки, элементы через запятую', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _field(_poly, 'Например: 1, 2; 3, 4', numeric: false),
+          ] else if (_complex) ...[
+            const Text('Два комплексных числа z = a + bi', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'Re z₁')), const SizedBox(width: 8), Expanded(child: _field(_b, 'Im z₁'))]),
+            const SizedBox(height: 8),
+            Row(children: [Expanded(child: _field(_c, 'Re z₂')), const SizedBox(width: 8), Expanded(child: _field(_a2, 'Im z₂'))]),
+          ] else if (_dataSize) ...[
+            const Text('Введи объём в байтах — получи значения в десятичных и двоичных единицах', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _field(_a, 'Байт'),
           ] else if (_chemMolar) ...[
             const Text('Введи формулу вещества с индексами цифрами', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
