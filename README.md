@@ -109,3 +109,8 @@ See [backend/worker/README.md](backend/worker/README.md) for deployment, server-
 - TXT, Markdown, CSV, JSON и LOG — читаются локально без отправки файла на сервер.
 
 Перед переносом в Solver пользователь видит результат распознавания, может исправить его и только затем передать в решатель. Ограничения: файл до 12 МБ, изображение до 4 МБ, извлечённый текст до 28 000 символов. PDF-сканы без текстового слоя пока не распознаются автоматически; их страницы можно экспортировать в изображения и импортировать отдельно.
+
+
+### Physics tools (0.9)
+
+The local subject toolkit now includes uniformly accelerated motion, Newton's second law, kinetic energy, and momentum calculators. Inputs use SI units; each result includes the formula, substitution, and answer. These deterministic calculators run on-device and do not require an AI provider.
