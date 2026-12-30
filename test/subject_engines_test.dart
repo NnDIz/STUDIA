@@ -120,6 +120,7 @@ void main() {
     test('supports nested formula groups', () {
       expect(ChemistryEngine.molarMass('Al2(SO4)3').answer, 'M(Al2(SO4)3) = 342.132 г/моль');
       expect(ChemistryEngine.molarMass('Ca(OH)2').answer, 'M(Ca(OH)2) = 74.092 г/моль');
+      expect(ChemistryEngine.molarMass('Ca(OH)').answer, 'M(Ca(OH)) = 57.085 г/моль');
     });
     test('rejects malformed and unsupported formulas', () {
       expect(() => ChemistryEngine.molarMass('Ca(OH2'), throwsArgumentError);
