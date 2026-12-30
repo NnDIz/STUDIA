@@ -31,6 +31,11 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
   bool get _series => _tool == 'Электротехника · последовательное соединение';
   bool get _parallel => _tool == 'Электротехника · параллельное соединение';
   bool get _kirchhoff => _tool == 'Электротехника · первый закон Кирхгофа';
+  bool get _divider => _tool == 'Электротехника · делитель напряжения';
+  bool get _electricEnergy => _tool == 'Электротехника · энергия';
+  bool get _numberBase => _tool == 'ИТ · системы счисления';
+  bool get _bandwidth => _tool == 'Аппаратная часть · пропускная способность памяти';
+  bool get _psu => _tool == 'Аппаратная часть · мощность БП';
   bool get _electrical => _power || _series || _parallel || _kirchhoff;
   bool get _chemMolar => _tool == 'Химия · молярная масса';
   bool get _chemAmount => _tool == 'Химия · количество вещества';
@@ -90,6 +95,16 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
         result = WorkEnergyEngine.calculate(mass: _number(_a, 'm'), velocity: _number(_b, 'v'));
       } else if (_momentum) {
         result = MomentumEngine.calculate(mass: _number(_a, 'm'), velocity: _number(_b, 'v'));
+      } else if (_divider) {
+        result = VoltageDividerEngine.calculate(inputVoltage: _number(_a, 'Uвх'), upperResistance: _number(_b, 'R₁'), lowerResistance: _number(_c, 'R₂'));
+      } else if (_electricEnergy) {
+        result = ElectricalEnergyEngine.calculate(powerWatts: _number(_a, 'P · Вт'), timeHours: _number(_b, 't · ч'));
+      } else if (_numberBase) {
+        result = NumberBaseEngine.convert(_poly.text, fromBase: int.parse(_a.text), toBase: int.parse(_b.text));
+      } else if (_bandwidth) {
+        result = MemoryBandwidthEngine.calculate(transferRateMt: _number(_a, 'MT/s'), channels: int.parse(_b.text), busWidthBits: int.parse(_c.text));
+      } else if (_psu) {
+        result = PowerSupplyEngine.calculate(cpuWatts: _number(_a, 'CPU · Вт'), gpuWatts: _number(_b, 'GPU · Вт'), otherWatts: _number(_c, 'Прочее · Вт'));
       } else if (_power) {
         result = ElectricalPowerEngine.calculate(voltage: _number(_a, 'U'), current: _number(_b, 'I'));
       } else if (_series || _parallel) {
@@ -163,6 +178,11 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               DropdownMenuItem(value: 'Электротехника · последовательное соединение', child: Text('Электротехника · последовательное соединение')),
               DropdownMenuItem(value: 'Электротехника · параллельное соединение', child: Text('Электротехника · параллельное соединение')),
               DropdownMenuItem(value: 'Электротехника · первый закон Кирхгофа', child: Text('Электротехника · первый закон Кирхгофа')),
+              DropdownMenuItem(value: 'Электротехника · делитель напряжения', child: Text('Электротехника · делитель напряжения')),
+              DropdownMenuItem(value: 'Электротехника · энергия', child: Text('Электротехника · электрическая энергия')),
+              DropdownMenuItem(value: 'ИТ · системы счисления', child: Text('ИТ · перевод систем счисления')),
+              DropdownMenuItem(value: 'Аппаратная часть · пропускная способность памяти', child: Text('Аппаратная часть · пропускная способность памяти')),
+              DropdownMenuItem(value: 'Аппаратная часть · мощность БП', child: Text('Аппаратная часть · оценка мощности БП')),
               DropdownMenuItem(value: 'Химия · молярная масса', child: Text('Химия · молярная масса вещества')),
               DropdownMenuItem(value: 'Химия · количество вещества', child: Text('Химия · количество вещества')),
               DropdownMenuItem(value: 'Химия · массовая доля раствора', child: Text('Химия · массовая доля раствора')),
@@ -218,6 +238,26 @@ class _SubjectToolsScreenState extends State<SubjectToolsScreen> {
               Expanded(child: _field(_b, _kinematics || _newton ? 'a · м/с²' : 'v · м/с')),
               if (_kinematics) ...[const SizedBox(width: 8), Expanded(child: _field(_c, 't · с'))],
             ]),
+          ] else if (_divider || _bandwidth || _psu) ...[
+            Text(_divider ? 'Параметры делителя напряжения' : _bandwidth ? 'Скорость передачи, каналы и ширина шины' : 'Ориентировочная мощность компонентов ПК', style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: _field(_a, _divider ? 'Uвх · В' : _bandwidth ? 'MT/s' : 'CPU · Вт')),
+              const SizedBox(width: 8),
+              Expanded(child: _field(_b, _divider ? 'R₁ · Ом' : _bandwidth ? 'Каналы' : 'GPU · Вт')),
+              const SizedBox(width: 8),
+              Expanded(child: _field(_c, _divider ? 'R₂ · Ом' : _bandwidth ? 'Шина · бит' : 'Прочее · Вт')),
+            ]),
+          ] else if (_electricEnergy) ...[
+            const Text('Мощность устройства и время работы', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            Row(children: [Expanded(child: _field(_a, 'P · Вт')), const SizedBox(width: 8), Expanded(child: _field(_b, 't · ч'))]),
+          ] else if (_numberBase) ...[
+            const Text('Целое число и основания систем счисления (2–36)', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            _field(_poly, 'Например: 11111111', numeric: false),
+            const SizedBox(height: 8),
+            Row(children: [Expanded(child: _field(_a, 'Из основания')), const SizedBox(width: 8), Expanded(child: _field(_b, 'В основание'))]),
           ] else if (_power) ...[
             const Text('Напряжение и сила тока', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
