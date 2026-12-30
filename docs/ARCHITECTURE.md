@@ -85,3 +85,8 @@ Not implemented:
 ## Electrical engineering engines — 1.0
 
 `ElectricalPowerEngine` calculates active DC power from voltage and current. `ResistorNetworkEngine` calculates equivalent resistance for series and parallel networks. `KirchhoffCurrentEngine` checks node current balance using the first Kirchhoff law. Each engine returns `SubjectEngineResult` and is routed through `SubjectToolsScreen`.
+
+
+## Chemistry engines — 1.1
+
+`ChemistryEngine` parses chemical formulas with element symbols, integer subscripts and nested parentheses, then calculates molar mass using a curated table of common elements. It also calculates amount of substance from mass and molar mass, and solution mass fraction from solute and solution masses. Unsupported elements and invalid formulas are rejected explicitly. All operations return `SubjectEngineResult` and run locally in `SubjectToolsScreen`.
