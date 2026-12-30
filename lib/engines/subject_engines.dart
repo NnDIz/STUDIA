@@ -825,7 +825,7 @@ class DefinitePolynomialIntegralEngine {
         'F($upper) = ${_n(atUpper)}; F($lower) = ${_n(atLower)}.',
         'Вычитаем значение в нижнем пределе из значения в верхнем.',
       ],
-      answer: '∫[$lower; $upper] f(x)dx = ${_n(value)}',
+      answer: '∫[${_n(lower)}; ${_n(upper)}] f(x)dx = ${_n(value)}',
       notes: const ['Коэффициенты многочлена вводятся от свободного члена к старшей степени. Интегрирование выполняется аналитически для многочлена.'],
     );
   }
