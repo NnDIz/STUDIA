@@ -183,7 +183,7 @@ class PolynomialEngine {
     final steps = <String>[];
     for (var power = 1; power < coefficients.length; power++) {
       final value = coefficients[power] * power;
-      if (value != 0) terms.add(_n(value) + 'x' + (power == 1 ? '' : '^' + (power - 1).toString()));
+      if (value != 0) terms.add(_n(value) + 'x' + (power <= 2 ? '' : '^' + (power - 1).toString()));
       steps.add('d/dx (' + _n(coefficients[power]) + 'x^' + power.toString() + ') = ' + _n(value) + 'x^' + (power - 1).toString() + '.');
     }
     return SubjectEngineResult(title: 'Производная многочлена', steps: ['Применяем правило степени: (axⁿ)′ = anxⁿ⁻¹.', ...steps], answer: terms.isEmpty ? 'f′(x) = 0' : 'f′(x) = ' + terms.reversed.join(' + '), notes: const ['Коэффициенты вводятся от свободного члена к старшей степени.']);
